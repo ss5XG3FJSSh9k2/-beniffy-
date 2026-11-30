@@ -1,3 +1,4 @@
+delete process.env.DEV_LAUNCHER;
 const TEST_PORT = process.env.TEST_PORT || '3002';
 process.env.PORT = TEST_PORT;
 process.env.POSTGRES_MODE = 'mem';

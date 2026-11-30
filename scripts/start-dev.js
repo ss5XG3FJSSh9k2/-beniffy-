@@ -5,6 +5,7 @@ const fs = require('fs');
 const mode = process.argv[2] || 'dev';
 
 if (mode === 'dev:seed') {
+  delete process.env.DEV_LAUNCHER;
   process.env.SEED_MODE = 'test';
   process.env.TEST_SUITE = 'true';
   process.env.ALLOW_DB_RESET = 'true';

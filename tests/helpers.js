@@ -1,3 +1,5 @@
+delete process.env.DEV_LAUNCHER;
+
 async function waitForSplash(page) {
   // Splash max duration is 1900ms + 320ms transition = ~2220ms. Wait up to 3000ms for it to disappear.
   const splash = page.locator('.cs-splash');

@@ -8,13 +8,28 @@ const { withLock } = require('./lib/mutex.js');
 let pool = null;
 let isMemMode = false;
 
+function getDevDbFilePath() {
+  return process.env.DEV_DB_FILE || path.join(__dirname, 'data/dev-db.json');
+}
+
+function canUseDevDbFile() {
+  return (
+    isMemMode &&
+    process.env.DEV_LAUNCHER === 'true' &&
+    process.env.SEED_MODE !== 'test' &&
+    !process.env.TEST_SUITE &&
+    process.env.NODE_ENV !== 'test'
+  );
+}
+
 let saveTimeout = null;
 function scheduleSave() {
-  if (!isMemMode || process.env.DEV_LAUNCHER !== 'true') return;
+  if (!canUseDevDbFile()) return;
   if (saveTimeout) clearTimeout(saveTimeout);
   saveTimeout = setTimeout(async () => {
     try {
-      const dbFile = path.join(__dirname, 'data/dev-db.json');
+      if (!canUseDevDbFile()) return;
+      const dbFile = getDevDbFilePath();
       const tempFile = dbFile + '.tmp';
       const allData = await getAll();
       if (!fs.existsSync(path.dirname(dbFile))) {
@@ -552,11 +567,13 @@ async function init() {
     const dbInterface = { query, getTable, insertRow, updateRow, deleteRow, saveTable };
     await migrations.runMigrations(dbInterface);
 
-    const isDevLauncher = process.env.DEV_LAUNCHER === 'true';
-    const dbFile = path.join(__dirname, 'data/dev-db.json');
+    if (isMemMode && process.env.DEV_LAUNCHER === 'true' && process.env.SEED_MODE === 'test') {
+      console.warn('[DB] seed/test mode: dev-db.json will not be read or written');
+    }
+    const dbFile = getDevDbFilePath();
     let loadedFromDisk = false;
 
-    if (isMemMode && isDevLauncher && fs.existsSync(dbFile)) {
+    if (canUseDevDbFile() && fs.existsSync(dbFile)) {
       try {
         const savedData = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
         for (const table of Object.keys(savedData)) {
@@ -914,5 +931,7 @@ module.exports = {
   repairPayAtHandoverOrders,
   repairCancelledOrders,
   repairHtmlEscapedUserFields,
-  unescapeHtml
+  unescapeHtml,
+  canUseDevDbFile,
+  scheduleSave
 };
