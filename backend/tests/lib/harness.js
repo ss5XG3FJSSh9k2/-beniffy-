@@ -6,6 +6,7 @@ process.env.ALLOW_DB_RESET = 'true';
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+http.globalAgent = new http.Agent({ keepAlive: false });
 const dbModule = require('../../db.js');
 const sessionHelper = require('../../lib/session.js');
 
