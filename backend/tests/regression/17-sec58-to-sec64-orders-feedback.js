@@ -1,6 +1,6 @@
 const {
   fs, path, dbModule, loginAs, clearLogin, post, patch, get, state, assert
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // ==========================================
@@ -9,7 +9,7 @@ module.exports = async function section(_ctx) {
   console.log('\n--- Section 58: Order Mode Display ---');
 
   // Test #1445: App.jsx displays Home delivery and Pickup · <slot> with translations
-  const s58AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s58AppJsx = readFrontendSource();
   assert(s58AppJsx.includes("t('Home delivery', 'होम डिलीवरी', 'হোম ডেলিভারি')"), 'App.jsx translates Home delivery');
   assert(s58AppJsx.includes("t('Pickup', 'पिकअप', 'পিকআপ')"), 'App.jsx translates Pickup');
   state.testCount++; state.passedCount++;
@@ -55,7 +55,7 @@ module.exports = async function section(_ctx) {
   console.log('\n--- Section 59: Dev Tools Gating & Order Modal Actions ---');
 
   // Test #1448: App.jsx gates WhatsApp notification preview and alert buttons behind devToolsEnabled
-  const s59AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s59AppJsx = readFrontendSource();
   const hasGatedPreview = /devToolsEnabled\s*&&\s*\(\s*<button[\s\S]*?Preview WhatsApp Notification/.test(s59AppJsx);
   const hasGatedAlert = /devToolsEnabled\s*&&\s*\(\s*<button[\s\S]*?MessageSquare size=\{10\}[\s\S]*?Alert/.test(s59AppJsx);
   assert(hasGatedPreview, 'Order Placed WhatsApp preview button is gated by devToolsEnabled');
@@ -74,7 +74,7 @@ module.exports = async function section(_ctx) {
   console.log('\n--- Section 60: Customer Orders Card Improvements ---');
 
   // Test #1450: isPickupSlotPassed logic & App.jsx Missed Pickup slot gating
-  const s60AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s60AppJsx = readFrontendSource();
   assert(s60AppJsx.includes('const isPickupSlotPassed =') || s60AppJsx.includes('function isPickupSlotPassed'), 'App.jsx defines isPickupSlotPassed');
   assert(s60AppJsx.includes("o.status === 'READY' && o.fulfillment_type === 'PICKUP' && isPickupSlotPassed(o.pickup_slot, nowTick)"), 'Missed Pickup button requires slot end time passed');
 
@@ -118,7 +118,7 @@ module.exports = async function section(_ctx) {
 
   // --- Section 61: Customer Carts Sheet Button Reachability & Dimmed Backdrop ---
   console.log('\n--- Section 61: Customer Carts Sheet Button Reachability & Dimmed Backdrop ---');
-  const s61AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s61AppJsx = readFrontendSource();
   const s61IndexCss = fs.readFileSync(path.join(__dirname, '../../../frontend/src/index.css'), 'utf8');
 
   // Test #1453: Floating carts button and bar hidden while showCartsSheet is true
@@ -240,7 +240,7 @@ module.exports = async function section(_ctx) {
   console.log(`[PASS] Test #${state.testCount}: Second submit updates existing feedback without creating duplicate row`);
 
   // 6. Client code verification: stops sending reporterId/reporterRole and never falls back to Amit Sen
-  const s62AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s62AppJsx = readFrontendSource();
   assert(!s62AppJsx.includes("targetName: submittingFeedbackOrder.customer_name || 'Amit Sen'"), 'App.jsx never falls back to Amit Sen in feedback');
   assert(!s62AppJsx.includes("reporterId: stockistProfile.id"), 'App.jsx stops sending reporterId');
   assert(!s62AppJsx.includes("reporterRole: 'STOCKIST'"), 'App.jsx stops sending reporterRole');
@@ -425,8 +425,7 @@ module.exports = async function section(_ctx) {
   // ==========================================
   // TICKET 64: Stockist offline real connection & commission wording
   // ==========================================
-  const s64AppPath = path.join(__dirname, '../../../frontend/src/App.jsx');
-  const s64App = fs.readFileSync(s64AppPath, 'utf8');
+  const s64App = readFrontendSource();
 
   // 1. Stockist home offline test card is guarded by devToolsEnabled
   assert(/\{devToolsEnabled\s*&&\s*\(\s*<div[^>]*data-testid="offline-test-card"/.test(s64App),

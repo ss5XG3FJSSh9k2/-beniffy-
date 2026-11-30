@@ -51,16 +51,32 @@ function findRepoRoot(startDir) {
   return path.resolve(startDir, '..');
 }
 
+function walkFrontendSrc(dir) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name === 'assets' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFrontendSrc(full));
+    } else if (entry.isFile() && /\.(js|jsx)$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
 function checkCssVars() {
   const rootDir = findRepoRoot(__dirname);
   const indexCssPath = path.join(rootDir, 'frontend', 'src', 'index.css');
-  const appJsxPath = path.join(rootDir, 'frontend', 'src', 'App.jsx');
+  const srcDir = path.join(rootDir, 'frontend', 'src');
+  const srcFiles = walkFrontendSrc(srcDir);
 
   const defined = collectDefinedVars(indexCssPath);
-  const used = [
-    ...collectUsedVars(indexCssPath),
-    ...collectUsedVars(appJsxPath)
-  ];
+  const used = [...collectUsedVars(indexCssPath)];
+  for (const f of srcFiles) {
+    used.push(...collectUsedVars(f));
+  }
 
   const undefinedHits = [];
   for (const item of used) {

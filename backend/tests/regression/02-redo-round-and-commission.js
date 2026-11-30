@@ -1,6 +1,6 @@
 const {
   dbModule, loginAs, post, patch, get, del, assert
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   console.log('\n--- 23. REDO ROUND Tests ---');
@@ -421,9 +421,7 @@ module.exports = async function section(ctx) {
 
   // 30. Customer UI Fraud Report Button Reachability
   console.log('\n--- 30. Customer UI Fraud Report Button Reachability ---');
-  const fs = require('fs');
-  const path = require('path');
-  const appJsxContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxContent = readFrontendSource();
   assert(appJsxContent.includes('Report a problem'), 'App.jsx contains "Report a problem" button in customer UI');
   assert(appJsxContent.includes('onClick={() => setShowFraudReportModal(true)}'), 'App.jsx button onClick handler opens fraud report modal');
 

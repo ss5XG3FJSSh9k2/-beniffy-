@@ -1,6 +1,6 @@
 const {
-  fs, path, dbModule, loginAs, clearLogin, post, patch, get, del, assert, readBackendSource
-} = require('../lib/harness.js');
+  dbModule, loginAs, clearLogin, post, patch, get, del, assert, readBackendSource
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // --- BUG REPORT FIXES (2026-10-07) ---
@@ -201,7 +201,7 @@ module.exports = async function section(ctx) {
   // --- BF-PARTNER-REGION-GROUP ---
   console.log('\n--- 36. BF-PARTNER-REGION-GROUP (UI assertions) ---');
 
-  const appJsxCode = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxCode = readFrontendSource();
   assert(appJsxCode.includes('groupedPartnerRegions.map(group =>'), 'App.jsx contains groupedPartnerRegions.map(group =>');
   assert(appJsxCode.includes('regionCardOpenState'), 'App.jsx contains regionCardOpenState');
   assert(appJsxCode.includes('toggleRegionCard'), 'App.jsx contains toggleRegionCard');

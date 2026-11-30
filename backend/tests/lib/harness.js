@@ -244,6 +244,27 @@ function readBackendSource() {
   return files.filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 }
 
+function readFrontendSource() {
+  const srcRoot = path.resolve(__dirname, '../../../frontend/src');
+  const appPath = path.join(srcRoot, 'App.jsx');
+  const files = [appPath];
+  const walkDir = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (entry.name === 'assets' || entry.name === 'node_modules') continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkDir(full);
+      } else if (entry.isFile() && /\.(js|jsx)$/.test(entry.name) && full !== appPath) {
+        files.push(full);
+      }
+    }
+  };
+  walkDir(srcRoot);
+  return files.filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+}
+
 module.exports = {
   TEST_PORT,
   fs,
@@ -264,5 +285,6 @@ module.exports = {
   state,
   assert,
   getCounts,
-  readBackendSource
+  readBackendSource,
+  readFrontendSource
 };

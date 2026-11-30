@@ -1,6 +1,6 @@
 const {
   fs, path, dbModule, loginAs, postMultipart, post, get, assert
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // --- 40. BF-MIGRATION-023-ENCODING ---
@@ -103,7 +103,7 @@ module.exports = async function section(ctx) {
   assert(prepaidOrderCheck.body.order.razorpay_payment_id === null || typeof prepaidOrderCheck.body.order.razorpay_payment_id === 'string', 'Prepaid order has null razorpay_payment_id before payment');
 
   // --- 41. BF-IDLE-RERENDER-TC-POPUP ---
-  const appSrc = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appSrc = readFrontendSource();
   assert(appSrc.includes('hasActiveConfirming') && appSrc.includes('o.status === \'CONFIRMING\''), 'App.jsx nowTick timer is conditional on active confirming orders');
   assert(appSrc.includes('prev === el ? prev : el'), 'App.jsx setPhoneEl guards against redundant state updates');
 

@@ -1,6 +1,6 @@
 const {
-  fs, path, dbModule, loginAs, clearLogin, post, patch, get, state, assert
-} = require('../lib/harness.js');
+  dbModule, loginAs, clearLogin, post, patch, get, state, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // ==============================================================================
@@ -316,7 +316,7 @@ module.exports = async function section(ctx) {
   console.log(`[PASS] Test #${state.testCount}: POST /api/setup/complete alias returns 200 with success: true`);
 
   // Test: App.jsx handleCreateAdminSetup does not prematurely set needsSetup(false)
-  const setupAppJsxContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const setupAppJsxContent = readFrontendSource();
   assert(!setupAppJsxContent.includes('setSetupSuccessAdmin(data);\n        setNeedsSetup(false);'), 'handleCreateAdminSetup does not immediately dismiss setup screen on success');
   state.testCount++; state.passedCount++;
   console.log(`[PASS] Test #${state.testCount}: App.jsx handleCreateAdminSetup retains setup confirmation screen until user proceeds`);

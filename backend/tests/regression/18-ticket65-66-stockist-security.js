@@ -1,6 +1,6 @@
 const {
-  fs, path, dbModule, loginAs, clearLogin, postMultipart, post, patch, get, state, assert
-} = require('../lib/harness.js');
+  dbModule, loginAs, clearLogin, postMultipart, post, patch, get, state, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // ==========================================
@@ -167,7 +167,7 @@ module.exports = async function section(_ctx) {
 
   console.log('\n--- Ticket 66: Admin Payout-Change Alerts & adminFetch Relative Paths ---');
   // 1. Static check on App.jsx: no doubled API addresses in adminFetch calls
-  const t66AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const t66AppJsx = readFrontendSource();
   assert(!t66AppJsx.includes('adminFetch(`${API_BASE}'), 'No adminFetch calls pass doubled API_BASE prefix in App.jsx');
   assert(t66AppJsx.includes("adminFetch('/admin/payout-changes')"), 'adminFetch uses clean relative path for /admin/payout-changes');
   assert(t66AppJsx.includes("adminFetch(`/admin/payout-changes/${n.id}/review`"), 'adminFetch uses clean relative path for review');

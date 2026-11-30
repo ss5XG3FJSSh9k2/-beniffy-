@@ -60,20 +60,25 @@ try {
   }
 }
 
-const targetFile = path.resolve(__dirname, '../src/App.jsx');
-if (!fs.existsSync(targetFile)) {
-  console.error(`Target file not found: ${targetFile}`);
+const srcDir = path.resolve(__dirname, '../src');
+if (!fs.existsSync(srcDir)) {
+  console.error(`Source dir not found: ${srcDir}`);
   process.exit(1);
 }
 
-const code = fs.readFileSync(targetFile, 'utf8');
-const ast = espree.parse(code, {
-  ecmaVersion: 'latest',
-  sourceType: 'module',
-  ecmaFeatures: { jsx: true },
-  loc: true,
-  range: true
-});
+function walkFrontendSrc(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name === 'assets' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFrontendSrc(full));
+    } else if (entry.isFile() && /\.(js|jsx)$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
 
 function getStaticString(node) {
   if (!node) return null;
@@ -88,10 +93,10 @@ function getStaticString(node) {
 
 const violations = [];
 
-function walk(node) {
+function walk(node, relFile) {
   if (!node || typeof node !== 'object') return;
   if (Array.isArray(node)) {
-    for (const item of node) walk(item);
+    for (const item of node) walk(item, relFile);
     return;
   }
 
@@ -109,6 +114,7 @@ function walk(node) {
     if (en !== null && hi !== null && bn !== null && en === hi && hi === bn) {
       if (!isAllowedIdentical(en)) {
         violations.push({
+          file: relFile,
           line: node.loc.start.line,
           text: en
         });
@@ -120,19 +126,31 @@ function walk(node) {
     if (key === 'parent' || key === 'loc' || key === 'range') continue;
     const val = node[key];
     if (val && typeof val === 'object') {
-      walk(val);
+      walk(val, relFile);
     }
   }
 }
 
-walk(ast);
+const srcFiles = walkFrontendSrc(srcDir);
+for (const file of srcFiles) {
+  const code = fs.readFileSync(file, 'utf8');
+  const ast = espree.parse(code, {
+    ecmaVersion: 'latest',
+    sourceType: 'module',
+    ecmaFeatures: { jsx: true },
+    loc: true,
+    range: true
+  });
+  const relFile = 'frontend/src/' + path.relative(srcDir, file).replace(/\\/g, '/');
+  walk(ast, relFile);
+}
 
 if (violations.length > 0) {
   console.error(`✗ check-i18n: Found ${violations.length} untranslated t() call(s) with identical en/hi/bn strings:`);
   for (const v of violations) {
-    console.error(`  frontend/src/App.jsx:${v.line} — ${JSON.stringify(v.text)}`);
+    console.error(`  ${v.file}:${v.line} — ${JSON.stringify(v.text)}`);
   }
   process.exit(1);
 }
 
-console.log('✓ check-i18n: 0 violations (all t() calls in App.jsx have distinct translations).');
+console.log(`✓ check-i18n: 0 violations (all t() calls across ${srcFiles.length} frontend/src files have distinct translations).`);

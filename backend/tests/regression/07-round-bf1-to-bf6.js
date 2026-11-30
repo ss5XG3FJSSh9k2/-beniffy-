@@ -1,11 +1,11 @@
 const {
   fs, path, dbModule, post, patch, get, del, assert, readBackendSource
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // Round BF1: Bug Fixes (Pickup Slot Picker + KYC Queue Visibility) (#489-#493)
   console.log('\n--- Round BF1: Bug Fixes (Pickup Slot Picker + KYC Queue Visibility) ---');
-  const bf1AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf1AppJsx = readFrontendSource();
 
   // Test #489: App.jsx contains getAvailableSlots(stockist) called inside JSX block near Place Pickup Order button
   assert(bf1AppJsx.includes('getAvailableSlots(stockist)') && bf1AppJsx.includes('Place Pickup Order'), 'App.jsx contains pickup slot picker calling getAvailableSlots(stockist) near Place Pickup Order');
@@ -28,7 +28,7 @@ module.exports = async function section(ctx) {
 
     // --- Round BF2: Order Status Enum + Partner Package Fixes (#494-#502) ---
   console.log('\n--- Round BF2: Order Status Enum + Partner Package Fixes ---');
-  const bf2AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf2AppJsx = readFrontendSource();
 
   // Test #494: App.jsx contains ZERO references to o.status === 'ACCEPTED' or order.status === 'ACCEPTED'
   assert(!bf2AppJsx.includes("o.status === 'ACCEPTED'") && !bf2AppJsx.includes("order.status === 'ACCEPTED'"), 'App.jsx contains ZERO references to o.status === ACCEPTED or order.status === ACCEPTED');
@@ -102,7 +102,7 @@ module.exports = async function section(ctx) {
 
   // --- Round BF3: Consolidated Bug Fixes ---
   console.log('\n--- Round BF3: Consolidated Bug Fixes ---');
-  const bf3AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf3AppJsx = readFrontendSource();
 
   // Test #506: Grep test: App.jsx contains ZERO instances of triggerConfirmModal({
   assert(!bf3AppJsx.includes('triggerConfirmModal({'), 'App.jsx contains ZERO instances of triggerConfirmModal({');
@@ -207,7 +207,7 @@ module.exports = async function section(ctx) {
   console.log('\n--- Round PL: Pre-Launch Consolidated ---');
 
   const indexCss = fs.readFileSync(path.join(__dirname, '../../../frontend/src/index.css'), 'utf8');
-  const plAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const plAppJsx = readFrontendSource();
   const serverJs = readBackendSource();
 
   // Test #527: Grep test: index.css contains .modal-overlay and .modal-content with position: fixed
@@ -276,7 +276,7 @@ module.exports = async function section(ctx) {
   assert(stk3Res.status === 404, 'GET /api/stockists/by-user/u-stk3 returns 404 (pending)');
 
   console.log('\n--- Round BF4c: Pickup Slots: AM/PM Format, No Past Slots ---');
-  const bf4cAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf4cAppJsx = readFrontendSource();
 
   // Extract formatHour12 and getAvailableSlots from App.jsx to test functionally
   ctx.extractFnCode = (src, fnName) => {
@@ -321,7 +321,7 @@ module.exports = async function section(ctx) {
   assert(!bf4cAppJsx.includes("String(h).padStart(2, '0') + ':00'"), 'App.jsx no longer builds labels with bare String(h).padStart(2, "0") + ":00"');
 
   console.log('\n--- Round BF5a: Remove Auto-Login From Default Path ---');
-  const bf5aAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf5aAppJsx = readFrontendSource();
 
   // Test #577: Grep: App.jsx defines an isDevMode flag derived from window.location.search and/or import.meta.env.DEV
   assert(bf5aAppJsx.includes('isDevMode') && (bf5aAppJsx.includes('window.location.search') || bf5aAppJsx.includes('import.meta.env.DEV')), 'App.jsx defines an isDevMode flag derived from window.location.search');
@@ -388,7 +388,7 @@ module.exports = async function section(ctx) {
   assert(r1Detail && r1Detail.counts && r1Detail.counts.stockists > 0, 'Seeded region r1 has non-zero counts.stockists');
 
   console.log('\n--- Round BF5c: Region Dropdowns Must Use Live Data ---');
-  const bf5cAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf5cAppJsx = readFrontendSource();
 
   // Test #595: Grep: App.jsx contains zero occurrences of <option value="r1">
   assert(!bf5cAppJsx.includes('<option value="r1">'), 'App.jsx contains zero occurrences of <option value="r1">');
@@ -503,7 +503,7 @@ module.exports = async function section(ctx) {
   console.log('\n--- Round BF6a: Getting Started Step 3 Never Completes ---');
 
   // Test #618: Grep: App.jsx does not contain kyc_status being read from a stockists-derived array
-  const bf6aAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf6aAppJsx = readFrontendSource();
   assert(!bf6aAppJsx.includes('allStks.some(s => s.kyc_status'), 'App.jsx does not read kyc_status from allStks');
 
   // Test #619: Endpoint: GET /api/admin/stockists returns array of stockists for step 3
@@ -517,7 +517,7 @@ module.exports = async function section(ctx) {
   console.log('\n--- Round BF6b: Pickup Slot Dropdown Renders Objects As Strings ---');
 
   // Test #621: Grep: App.jsx contains no <option key={slot} value={slot}>{slot}</option> pattern
-  const bf6bAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf6bAppJsx = readFrontendSource();
   assert(!bf6bAppJsx.includes('<option key={slot} value={slot}>{slot}</option>'), 'App.jsx contains no <option key={slot} value={slot}>{slot}</option> pattern');
 
   // Test #622: Grep: every SLOTS.map( in the file destructures or accesses .value and .label
@@ -542,7 +542,7 @@ module.exports = async function section(ctx) {
   // Test #624: Endpoint: stored pickupSlot on created order does not contain "object Object"
   assert(!bf6bCreatedOrder.pickup_slot.includes('object Object'), 'stored pickupSlot does not contain "object Object"');
 
-  ctx.appContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  ctx.appContent = readFrontendSource();
 
   // Test #625: Grep: Customer login block contains customer-registration affordance and does NOT contain Open a Shop
   const customerAuthBlockMatches = ctx.appContent.includes("isCustomerApp &&") && ctx.appContent.includes("Sign Up (Customer)");

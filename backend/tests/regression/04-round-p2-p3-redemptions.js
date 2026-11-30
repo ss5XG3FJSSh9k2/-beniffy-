@@ -1,6 +1,6 @@
 const {
-  path, post, get, assert
-} = require('../lib/harness.js');
+  post, get, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // --- 33. Round P2 — Redemption Approval Workflow & Health Dashboard ---
@@ -254,8 +254,7 @@ module.exports = async function section(_ctx) {
   assert(p2_healthRes.body.system_stats !== undefined, 'Health response contains system_stats panel');
 
   // Test 24: App.jsx contains "Redemption Approvals" sidebar entry
-  const fsMod = require('fs');
-  const appJsx = fsMod.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsx = readFrontendSource();
   assert(appJsx.includes('Redemption Approvals'), 'App.jsx contains Redemption Approvals sidebar entry');
 
   // Test 25: App.jsx contains an Approve-action handler that posts to /api/admin/redemption-approvals

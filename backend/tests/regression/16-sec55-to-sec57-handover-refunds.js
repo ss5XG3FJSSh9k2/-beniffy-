@@ -1,11 +1,11 @@
 const {
-  fs, path, dbModule, loginAs, post, patch, get, state, assert
-} = require('../lib/harness.js');
+  dbModule, loginAs, post, patch, get, state, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // --- Section 55: Pickup Slot Labels Show Real Clock Times and Translated Day ---
   console.log('\n--- Section 55: Pickup Slot Labels Show Real Clock Times and Translated Day ---');
-  const s55AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s55AppJsx = readFrontendSource();
 
   // Test #1368: formatClock12 exists in App.jsx and formats Date objects with h:mm AM/PM
   const formatClock12Fn = new Function(`${ctx.extractFnCode(s55AppJsx, 'formatClock12')}; return formatClock12;`)();
@@ -176,7 +176,7 @@ module.exports = async function section(ctx) {
   console.log(`[PASS] Test #${state.testCount}: Startup repair converts pending HELD orders to PAY_AT_HANDOVER/UNPAID and purges HELD splits`);
 
   // Test #1378: App.jsx contains UPI QR Code, direct payment helper, and required translations
-  const s56AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s56AppJsx = readFrontendSource();
   assert(s56AppJsx.includes('UpiQrCode'), 'App.jsx contains UpiQrCode component');
   assert(s56AppJsx.includes('getShopUpiUri'), 'App.jsx contains getShopUpiUri helper');
   assert(s56AppJsx.includes('upi://pay?pa='), 'App.jsx constructs valid upi://pay URI');
@@ -323,7 +323,7 @@ module.exports = async function section(ctx) {
   console.log(`[PASS] Test #${state.testCount}: Startup repair cancels open payouts and converts unpaid REFUND_DUE orders`);
 
   // Test #1422: App.jsx uses server refund_amount, excludes CANCELLED payouts from payoutsDue, and formats CANCELLED_UNPAID
-  const s57AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s57AppJsx = readFrontendSource();
   assert(s57AppJsx.includes('netRefundAmount = parseFloat(o.refund_amount) || 0'), 'App.jsx uses server refund_amount without recomputing');
   assert(s57AppJsx.includes("p.status !== 'CANCELLED'"), 'App.jsx excludes CANCELLED payouts from payoutsDue');
   assert(s57AppJsx.includes('CANCELLED (UNPAID)'), 'App.jsx displays CANCELLED (UNPAID) badge for unpaid cancelled orders');

@@ -1,6 +1,6 @@
 const {
-  fs, path, dbModule, post, patch, get, assert
-} = require('../lib/harness.js');
+  path, dbModule, post, patch, get, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // --- Round P4a: Partner App Backend ---
@@ -272,7 +272,7 @@ module.exports = async function section(_ctx) {
   // --- Round P4b: Partner Web App Frontend ---
   console.log('\n--- Round P4b: Partner Web App Frontend ---');
 
-  const p4b_appJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const p4b_appJsx = readFrontendSource();
 
   // Test 396: App.jsx contains Partner Login affordance and Sign in with email & Phone + OTP
   assert(p4b_appJsx.includes('Partner Login') && p4b_appJsx.includes('Sign in with email'), 'App.jsx contains a "Partner Login" affordance with "Sign in with email" option');

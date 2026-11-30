@@ -1,6 +1,6 @@
 const {
   fs, path, dbModule, loginAs, clearLogin, post, get, del, assert
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // --- Section 48: BF-WHOLESALER-SYNC-AND-MAIN: Shop Wholesaler One Source of Truth ---
@@ -149,7 +149,7 @@ module.exports = async function section(_ctx) {
   // --- Section 49: Remove fake camera notch from phone app screens ---
   console.log('\n--- Section 49: Remove fake camera notch from phone app screens ---');
   const notchIndexCss = fs.readFileSync(path.join(__dirname, '../../../frontend/src/index.css'), 'utf8');
-  const notchAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const notchAppJsx = readFrontendSource();
 
   assert(!notchIndexCss.includes('.phone-notch'), 'index.css does not contain .phone-notch CSS rule');
   assert(!notchAppJsx.includes('className="phone-notch"'), 'App.jsx does not contain phone-notch elements');
@@ -158,7 +158,7 @@ module.exports = async function section(_ctx) {
 
   // --- Section 50: Email never lands in sign-up phone field; Bengali phone label ---
   console.log('\n--- Section 50: Email never lands in sign-up phone field; Bengali phone label ---');
-  const s50App = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s50App = readFrontendSource();
   const s50NormSrc = (s50App.match(/const normalizeFrontendPhone = \(val\) => \{[\s\S]*?\n\};/) || [''])[0];
   const s50Norm = s50NormSrc ? new Function(`${s50NormSrc}; return normalizeFrontendPhone;`)() : () => null;
   assert(s50Norm('tapas.kundu@beniffy.test') === '', 'normalizeFrontendPhone: email -> empty string');
@@ -510,7 +510,7 @@ module.exports = async function section(_ctx) {
   assert(s54RepairedUser && s54RepairedUser.phone === null && s54RepairedUser.released_phone === '9733000088', 'Startup repair set phone to null and populated released_phone');
 
   // Test 5: Admin UI toast check
-  const s54AppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const s54AppJsx = readFrontendSource();
   assert(s54AppJsx.includes("Account removed. This number can register again.") && s54AppJsx.includes("অ্যাকাউন্ট সরানো হয়েছে। এই নম্বরটি আবার নিবন্ধন করতে পারে।"), 'Admin UI contains translated Account removed toast');
 
 };

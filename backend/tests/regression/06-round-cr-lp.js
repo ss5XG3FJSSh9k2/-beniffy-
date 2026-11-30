@@ -1,5 +1,5 @@
 const {
-  dbModule, loginAs, clearLogin, post, patch, get, assert
+  dbModule, loginAs, clearLogin, post, patch, get, assert, readFrontendSource
 } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
@@ -216,9 +216,7 @@ module.exports = async function section(_ctx) {
   assert(redeemMismatch.body.error === 'binding_mismatch', 'Error is binding_mismatch');
 
   // Test #445: App.jsx does NOT contain BROADBAND_DISCOUNT_50
-  const crFs = require('fs');
-  const crPath = require('path');
-  const crAppJsx = crFs.readFileSync(crPath.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const crAppJsx = readFrontendSource();
   assert(!crAppJsx.includes('BROADBAND_DISCOUNT_50'), 'App.jsx does NOT contain BROADBAND_DISCOUNT_50');
 
   // Test #446: App.jsx contains a call to /api/customer/rewards/available/
@@ -408,9 +406,7 @@ module.exports = async function section(_ctx) {
   process.env.SMS_MOCK = origSmsMock || 'true';
 
   // Partner Call Button Code Existence (#470 - #471)
-  const lpFs = require('fs');
-  const lpPath = require('path');
-  const lpAppJsx = lpFs.readFileSync(lpPath.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const lpAppJsx = readFrontendSource();
 
   // Test #470: App.jsx in partner queue block contains tel: link
   assert(lpAppJsx.includes("href={`tel:${row.customer_phone}`}") || lpAppJsx.includes('tel:'), 'App.jsx in partner queue block contains tel: link');

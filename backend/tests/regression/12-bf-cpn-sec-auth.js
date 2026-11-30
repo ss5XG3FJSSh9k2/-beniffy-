@@ -1,6 +1,6 @@
 const {
   fs, path, http, dbModule, loginAs, clearLogin, post, patch, get, assert, readBackendSource
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // --- BF-CPN-b Tests ---
@@ -430,7 +430,7 @@ module.exports = async function section(ctx) {
   await post('http://localhost:3001/api/admin/override-table', { table: 'stockists', id: 's1', patch: { region_id: 'r1' } });
 
   // BF-LOGIN-BLANK Regression Tests
-  const bfAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bfAppJsx = readFrontendSource();
   assert(bfAppJsx.includes('if (!currentUser) return;') && bfAppJsx.includes('syncInspectorTable'), 'syncInspectorTable has currentUser guard');
   assert(!bfAppJsx.includes('dbState?.orders?.filter'), 'No raw dbState?.orders?.filter');
   assert(!bfAppJsx.includes('dbState?.orders?.map'), 'No raw dbState?.orders?.map');
@@ -489,11 +489,11 @@ module.exports = async function section(ctx) {
 
   const bfKycServerJs = readBackendSource();
   assert(!bfKycServerJs.includes("|| 'secret'") && !bfKycServerJs.includes('req.query.token'), '(h) server.js contains no secret literal or req.query.token');
-  const bfKycAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bfKycAppJsx = readFrontendSource();
   assert(!bfKycAppJsx.includes('?token='), '(h) App.jsx contains no token URL param');
 
   console.log('\\n--- BF-HERO-ADMIN ---');
-  const bfHeroAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bfHeroAppJsx = readFrontendSource();
   assert(!bfHeroAppJsx.includes('Open Admin Console'), 'App.jsx does not contain "Open Admin Console"');
   const mktViewStart = bfHeroAppJsx.indexOf('const renderMarketingView =');
   const custViewStart = bfHeroAppJsx.indexOf('const renderCustomerView =');
@@ -532,7 +532,7 @@ module.exports = async function section(ctx) {
     scope: 'GLOBAL', stockist_reinvest_pct: 50, points_from_pot_pct: 40, partner_redemption_cut_pct: 12
   });
 
-  const bfCalcAppJsx = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bfCalcAppJsx = readFrontendSource();
   const calcSectionIdx = bfCalcAppJsx.indexOf('className="calc-section"');
   const calcSectionStr = bfCalcAppJsx.substring(calcSectionIdx, bfCalcAppJsx.indexOf('Are you a cable/internet operator?'));
   assert(!calcSectionStr.includes('0.45') && !calcSectionStr.includes('* 0.10'), '(d) App.jsx no longer contains "0.45" or "* 0.10" inside the calculator block');

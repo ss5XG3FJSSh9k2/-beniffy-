@@ -1,6 +1,6 @@
 const {
-  fs, path, dbModule, post, patch, get, assert
-} = require('../lib/harness.js');
+  dbModule, post, patch, get, assert
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // Round BF12: KYC, Blacklist, Support Appeals, COD Commission, Cart Drawer, Points Consistency
@@ -58,7 +58,7 @@ module.exports = async function section(_ctx) {
   assert(markPaidRes.status === 200 && markPaidRes.body.success === true, 'POST /api/admin/stockist/:id/cod-commission/mark-paid marks payment as paid');
 
   // Test #729: App.jsx contains bottom cart bar elements
-  const freshAppContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const freshAppContent = readFrontendSource();
   const hasCartDrawer = freshAppContent.includes("customerAppTab === 'cart'") || freshAppContent.includes('cartExpanded');
   assert(hasCartDrawer, 'App.jsx contains collapsible cart drawer elements (Issue #6)');
 
@@ -216,7 +216,7 @@ module.exports = async function section(_ctx) {
 
   process.env.NODE_ENV = origNodeEnv;
 
-  const bf14AppContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const bf14AppContent = readFrontendSource();
   assert(bf14AppContent.includes('handleClearRateLimits') && bf14AppContent.includes('Clear Rate Limits'), 'App.jsx contains handleClearRateLimits and Clear Rate Limits button');
 
   // --- Round BF15: Spec Bug Fixes ---
@@ -254,7 +254,7 @@ module.exports = async function section(_ctx) {
   });
   assert(bf15ValidAadhaarRes.status === 200, 'Stockist registration with valid 12-digit Aadhaar returns 200 success');
 
-  const appCodeContent = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appCodeContent = readFrontendSource();
   assert(appCodeContent.includes('formatAadhaar') && appCodeContent.includes('xxxx-xxxx-'), 'App.jsx includes formatAadhaar masking helper');
 
   // Bug #2: Region Display in Admin

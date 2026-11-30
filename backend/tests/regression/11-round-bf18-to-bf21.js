@@ -1,6 +1,6 @@
 const {
   fs, path, http, dbModule, getCurrentToken, post, get, assert, readBackendSource
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(ctx) {
   // Round BF18-9: Unapproved (PENDING) stockists filter & kyc_status badge derivation
@@ -34,7 +34,7 @@ module.exports = async function section(ctx) {
   assert(!hasPendingInactive, 'a PENDING stockist is absent from All Stockists include_inactive mode');
 
   // Test: the status badge value derives from kyc_status for each of the five statuses
-  const appCodeBf189 = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appCodeBf189 = readFrontendSource();
   assert(appCodeBf189.includes('renderKycStatusBadge'), 'App.jsx contains renderKycStatusBadge helper');
   assert(appCodeBf189.includes('ACTIVE') && appCodeBf189.includes('INACTIVE') && appCodeBf189.includes('PENDING'), 'App.jsx badge helper handles ACTIVE, INACTIVE, PENDING');
   assert(appCodeBf189.includes('REJECTED') && appCodeBf189.includes('BLACKLISTED'), 'App.jsx badge helper handles REJECTED, BLACKLISTED');
@@ -66,7 +66,7 @@ module.exports = async function section(ctx) {
   assert(rejectedRow.blacklist_until === null, 'Rejected row has null blacklist_until expiry');
 
   // Test: App.jsx contains PanelErrorBoundary and safe rendering for rejected / blacklisted rows
-  const appCodeBf1b = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appCodeBf1b = readFrontendSource();
   assert(appCodeBf1b.includes('PanelErrorBoundary'), 'App.jsx contains PanelErrorBoundary component');
   assert(appCodeBf1b.includes('No reason recorded'), 'App.jsx handles missing reason with No reason recorded fallback');
   assert(appCodeBf1b.includes('Array.isArray(blacklistedUsers)'), 'App.jsx safely handles blacklistedUsers response array/object structure');
@@ -74,7 +74,7 @@ module.exports = async function section(ctx) {
   // Round BF18-10: Partner Login UI & Security Non-Enumeration
   console.log('\n--- Round BF18-10: Partner Login UI & Security Non-Enumeration ---');
 
-  const appCodeBf1810 = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appCodeBf1810 = readFrontendSource();
 
   // Test: the partner login page does not render an email tab by default
   assert(!appCodeBf1810.includes("disabled={!partnerSetupCompleted}"), 'partner login page does not render an email tab by default');
@@ -239,7 +239,7 @@ module.exports = async function section(ctx) {
   }
 
   // Test: App.jsx does NOT contain hardcoded ternary for wholesaler region
-  const appJsxBf21a = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxBf21a = readFrontendSource();
   assert(!appJsxBf21a.includes("v.region_id === 'r1' ? 'Kolkata South' : 'Rural West Bengal'"), 'App.jsx does not use hardcoded ternary for wholesaler region');
   assert(appJsxBf21a.includes("regions.find(r => r.id === v.region_id)") || appJsxBf21a.includes("regions.find"), 'App.jsx resolves wholesaler region from regions list');
 
@@ -259,7 +259,7 @@ module.exports = async function section(ctx) {
   assert(stockistDetailRes.body.stockist && stockistDetailRes.body.stockist.commission_rate !== undefined, 'Stockist detail response contains stockist.commission_rate');
 
   // Test: App.jsx binds phone with tel: link
-  const appJsxBf21b = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxBf21b = readFrontendSource();
   assert(appJsxBf21b.includes('user_phone') && appJsxBf21b.includes('href={`tel:${phone}`}'), 'App.jsx maps user_phone and renders a tel: link');
   assert(appJsxBf21b.includes('stockist?.commission_rate'), 'App.jsx maps commission_rate from stockist.commission_rate');
   assert(!appJsxBf21b.includes('{selectedStockistDetail.commission_rate}%'), 'App.jsx does not render bare % without fallback check');
@@ -277,7 +277,7 @@ module.exports = async function section(ctx) {
   assert(phoneScreenBlock && phoneScreenBlock[0].includes('padding-top: 16px'), 'consolidated .phone-screen contains padding-top: 16px');
 
   // Test #924: Add SKU modal container in App.jsx has bounded scrolling (overflowY: 'auto' and WebkitOverflowScrolling)
-  const appJsxBf21c = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxBf21c = readFrontendSource();
   assert(appJsxBf21c.includes("showAddProductModal && (") && appJsxBf21c.includes("overflowY: 'auto'") && appJsxBf21c.includes("WebkitOverflowScrolling: 'touch'"), 'Add SKU modal container has bounded overflowY: auto and WebkitOverflowScrolling: touch');
 
   // Test #925: Add SKU modal overlay does not use clipping justifyContent: 'center'
@@ -306,7 +306,7 @@ module.exports = async function section(ctx) {
   const indexCssBfTxn = fs.readFileSync(path.join(__dirname, '../../../frontend/src/index.css'), 'utf8');
   assert(indexCssBfTxn.includes('minmax(0, 1fr)'), 'index.css contains minmax(0, 1fr) for admin-grid');
   
-  const appJsxBfTxn = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appJsxBfTxn = readFrontendSource();
   assert(appJsxBfTxn.includes("overflowX: 'auto'") && appJsxBfTxn.includes("minWidth: '1100px'"), 'Transactions section in App.jsx contains the overflowX wrapper and minWidth on stockist table');
 
   // Test #935: BF-GR-UI Generic Reward Modal Redesign

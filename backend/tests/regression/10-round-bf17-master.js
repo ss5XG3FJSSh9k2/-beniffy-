@@ -1,6 +1,6 @@
 const {
   fs, path, dbModule, loginAs, clearLogin, post, get, assert
-} = require('../lib/harness.js');
+, readFrontendSource } = require('../lib/harness.js');
 
 module.exports = async function section(_ctx) {
   // ----------------------------------------------------
@@ -8,7 +8,7 @@ module.exports = async function section(_ctx) {
   // ----------------------------------------------------
   console.log('\n--- Round BF17: Master Bug Spec Regression Tests ---');
 
-  const latestAppCode = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const latestAppCode = readFrontendSource();
 
   // Issue 1: Direct verify-otp for pending stockist returns 403 and no token
   const bf17PendingPhone = '9777999888';
@@ -190,7 +190,7 @@ module.exports = async function section(_ctx) {
   loginAs('u-admin', 'ADMIN');
 
   // Issue BF18-6b: App.jsx contains Show, Hide, View Document buttons, revealedIds state, and showKycDocumentModal
-  const appCodeFinal = fs.readFileSync(path.join(__dirname, '../../../frontend/src/App.jsx'), 'utf8');
+  const appCodeFinal = readFrontendSource();
   assert(appCodeFinal.includes('handleShowUnmaskedId') && appCodeFinal.includes('handleHideUnmaskedId'), 'App.jsx contains handleShowUnmaskedId and handleHideUnmaskedId');
   assert(appCodeFinal.includes('handleViewDocument') && appCodeFinal.includes('showKycDocumentModal'), 'App.jsx contains handleViewDocument and showKycDocumentModal');
   assert(appCodeFinal.includes('No document'), 'App.jsx contains disabled No document label for stockist without document');
