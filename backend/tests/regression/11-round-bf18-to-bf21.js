@@ -313,7 +313,8 @@ module.exports = async function section(ctx) {
   console.log('\n--- BF-GR-UI: Generic Reward Modal Redesign ---');
   ctx.appJsxBfGr = appJsxBfTxn; // reuse
   
-  const grModalIdx = ctx.appJsxBfGr.indexOf('{showGenericRewardModal && (');
+  const grCompIdx = ctx.appJsxBfGr.indexOf('export default function GenericRewardModal()');
+  const grModalIdx = grCompIdx > -1 ? grCompIdx : ctx.appJsxBfGr.indexOf('{showGenericRewardModal && (');
   const grModalChunk = ctx.appJsxBfGr.slice(grModalIdx, grModalIdx + 25000);
   
   assert(grModalChunk.includes('reward-modal'), 'Modal contains className reward-modal');
