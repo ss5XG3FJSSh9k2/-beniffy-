@@ -317,7 +317,11 @@ module.exports = async function section(ctx) {
   assert(dashPlainLanguage, 'Dashboard renders plain-language label beside each figure — no bare status enum strings');
 
   // Test #686: Grep: Queue row contains tel: link with visible text label
-  const partnerQueueBlock = ctx.appContent.substring(ctx.appContent.indexOf("partnerAppTab === 'queue'"), ctx.appContent.indexOf("partnerAppTab === 'packages'"));
+  const qIdx = ctx.appContent.indexOf("partnerAppTab === 'queue'");
+  const qPkgEnd = ctx.appContent.indexOf("partnerAppTab === 'packages'", qIdx + 10);
+  const qFileEnd = ctx.appContent.indexOf("export default function", qIdx + 10);
+  const qEnd = (qPkgEnd > -1 && qFileEnd > -1) ? Math.min(qPkgEnd, qFileEnd) : Math.max(qPkgEnd, qFileEnd);
+  const partnerQueueBlock = ctx.appContent.substring(qIdx, qEnd > -1 ? qEnd : ctx.appContent.length);
   const queueTelLabel = partnerQueueBlock.includes('href={`tel:${row.customer_phone}`}') && partnerQueueBlock.includes('Call customer');
   assert(queueTelLabel, 'Queue row contains tel: link with visible text label');
 

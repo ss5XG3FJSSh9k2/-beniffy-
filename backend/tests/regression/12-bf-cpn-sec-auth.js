@@ -497,9 +497,12 @@ module.exports = async function section(ctx) {
   console.log('\\n--- BF-HERO-ADMIN ---');
   const bfHeroAppJsx = readFrontendSource();
   assert(!bfHeroAppJsx.includes('Open Admin Console'), 'App.jsx does not contain "Open Admin Console"');
-  const mktViewStart = bfHeroAppJsx.indexOf('const renderMarketingView =');
-  const custViewStart = bfHeroAppJsx.indexOf('const renderCustomerView =');
-  const renderMktBody = bfHeroAppJsx.substring(mktViewStart, custViewStart);
+  const mktCompStart = bfHeroAppJsx.indexOf('export default function MarketingView()');
+  const mktViewStart = mktCompStart > -1 ? mktCompStart : bfHeroAppJsx.indexOf('const renderMarketingView =');
+  const custViewStart = mktCompStart > -1
+    ? bfHeroAppJsx.indexOf('export default function', mktViewStart + 10)
+    : bfHeroAppJsx.indexOf('const renderCustomerView =');
+  const renderMktBody = bfHeroAppJsx.substring(mktViewStart, custViewStart > -1 ? custViewStart : bfHeroAppJsx.length);
   assert(renderMktBody.includes("Shop Groceries Now") && renderMktBody.includes("switchViewToRole('customer')"), "renderMarketingView body contains 'Shop Groceries Now' with switchViewToRole('customer')");
   assert(!renderMktBody.includes("switchViewToRole('admin')"), "renderMarketingView body does NOT contain switchViewToRole('admin')");
 
