@@ -131,7 +131,9 @@ module.exports = async function section(ctx) {
 
   const appJsxBfTrackPin = ctx.appJsxBfGr;
   const trackIdx = appJsxBfTrackPin.indexOf("customerAppTab === 'track'");
-  const trackChunkEnd = appJsxBfTrackPin.indexOf("customerAppTab === '", trackIdx + 10);
+  const nextTabEnd = appJsxBfTrackPin.indexOf("customerAppTab === '", trackIdx + 10);
+  const nextFileEnd = appJsxBfTrackPin.indexOf("export default function", trackIdx + 10);
+  const trackChunkEnd = (nextTabEnd > -1 && nextFileEnd > -1) ? Math.min(nextTabEnd, nextFileEnd) : Math.max(nextTabEnd, nextFileEnd);
   const trackChunk = appJsxBfTrackPin.slice(trackIdx, trackChunkEnd > -1 ? trackChunkEnd : undefined);
 
   assert(trackChunk.includes('Delivery PIN'), "tracking block contains 'Delivery PIN'");
