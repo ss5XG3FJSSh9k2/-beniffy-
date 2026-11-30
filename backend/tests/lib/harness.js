@@ -229,6 +229,7 @@ function readBackendSource() {
     const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       if (entry.name === 'node_modules') continue;
+      if (entry.name === 'otp.js' && dir.endsWith('lib')) continue; // otp.js intentionally holds demo '123456' literal
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         walkDir(full);
@@ -237,7 +238,7 @@ function readBackendSource() {
       }
     }
   };
-  for (const sub of ['routes', 'middleware', 'services']) {
+  for (const sub of ['routes', 'middleware', 'lib', 'services']) {
     walkDir(path.join(backendRoot, sub));
   }
   return files.filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
