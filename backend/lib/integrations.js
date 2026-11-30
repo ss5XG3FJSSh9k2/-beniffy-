@@ -2,6 +2,10 @@ const envMod = require('./env');
 
 function getPaymentsMode() {
   const envMode = (process.env.PAYMENTS_MODE || '').toLowerCase().trim();
+  if (process.env.NODE_ENV === 'production' && envMode === 'test') {
+    console.warn('[Config] WARNING: PAYMENTS_MODE=test is forbidden in production; forcing mode to "off".');
+    return 'off';
+  }
   if (['off', 'test', 'live'].includes(envMode)) {
     return envMode;
   }

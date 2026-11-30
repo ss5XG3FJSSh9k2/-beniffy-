@@ -1,13 +1,21 @@
 
 const db = require('../db');
+const integrations = require('../lib/integrations');
 const payments = require('../lib/payments');
 const { appendPaymentEvent, createNotification } = require('../lib/audit');
 const { escapeHtml } = require('../lib/validation');
 
 const { enrichOrder, _sendOrderConfirmedSms } = require('../services/orders');
 
+function isTestPaymentRouteEnabled() {
+  return integrations.getPaymentsMode() === 'test' && process.env.NODE_ENV !== 'production';
+}
+
 function registerPaymentRoutes(app) {
 app.get('/pay/test/:orderId', async (req, res) => {
+  if (!isTestPaymentRouteEnabled()) {
+    return res.status(404).json({ error: 'Not found' });
+  }
   const { orderId } = req.params;
   const orders = await db.getTable('orders');
   const order = orders.find(o => o.id === orderId);
@@ -208,6 +216,9 @@ app.get('/pay/test/:orderId', async (req, res) => {
 
 // Test callback helper that generates legitimate test signature and verifies (or handles test failure)
 app.post('/api/payments/test-callback', async (req, res) => {
+  if (!isTestPaymentRouteEnabled()) {
+    return res.status(404).json({ error: 'Not found' });
+  }
   const { order_id, orderId, gateway_order_id, action, reason } = req.body;
   const targetOrderId = order_id || orderId;
   if (!targetOrderId) {

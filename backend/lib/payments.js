@@ -23,7 +23,14 @@ function computeSignature(orderId, paymentId, secret) {
   return crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
 }
 
+function isTestPaymentsAllowed() {
+  return integrations.getPaymentsMode() === 'test' && process.env.NODE_ENV !== 'production';
+}
+
 function generateTestSignature(orderId, paymentId) {
+  if (!isTestPaymentsAllowed()) {
+    throw new Error('Test payment signatures are disabled outside test mode');
+  }
   const secret = process.env.RAZORPAY_KEY_SECRET || TEST_PAYMENT_SECRET;
   return computeSignature(orderId, paymentId, secret);
 }
@@ -31,7 +38,9 @@ function generateTestSignature(orderId, paymentId) {
 function verifyPaymentSignature({ order_id, payment_id, signature, secret }) {
   if (!order_id || !payment_id || !signature) return false;
   const mode = integrations.getPaymentsMode();
-  const secretKey = secret || (mode === 'live' ? process.env.RAZORPAY_KEY_SECRET : (process.env.RAZORPAY_KEY_SECRET || TEST_PAYMENT_SECRET));
+  const secretKey = secret || (isTestPaymentsAllowed()
+    ? (process.env.RAZORPAY_KEY_SECRET || TEST_PAYMENT_SECRET)
+    : (mode === 'live' ? process.env.RAZORPAY_KEY_SECRET : null));
   if (!secretKey) return false;
 
   try {
@@ -48,7 +57,9 @@ function verifyPaymentSignature({ order_id, payment_id, signature, secret }) {
 function verifyWebhookSignature(rawBody, signature, secret) {
   if (!rawBody || !signature) return false;
   const mode = integrations.getPaymentsMode();
-  const secretKey = secret || (mode === 'live' ? process.env.RAZORPAY_WEBHOOK_SECRET : (process.env.RAZORPAY_WEBHOOK_SECRET || TEST_WEBHOOK_SECRET));
+  const secretKey = secret || (isTestPaymentsAllowed()
+    ? (process.env.RAZORPAY_WEBHOOK_SECRET || TEST_WEBHOOK_SECRET)
+    : (mode === 'live' ? process.env.RAZORPAY_WEBHOOK_SECRET : null));
   if (!secretKey) return false;
 
   try {
@@ -189,8 +200,7 @@ async function refundPayment({ orderId, paymentId, amount, reason }) {
 }
 
 function getCheckoutUrl(orderId) {
-  const mode = integrations.getPaymentsMode();
-  if (mode === 'test') {
+  if (isTestPaymentsAllowed()) {
     return `/pay/test/${orderId}`;
   }
   return null;

@@ -520,7 +520,11 @@ registerPostErrorConfigRoutes(app);
 const PORT = process.env.PORT || 3001;
 let serverInstance = null;
 const readyPromise = db.init().then(async () => {
-  assertProductionConfig();
+  const prodErrors = assertProductionConfig();
+  if (prodErrors.length > 0) {
+    prodErrors.forEach(e => console.error(e));
+    process.exit(1);
+  }
   checkConfigWarnings();
   assertNoDuplicateRoutes(app);
   reportMalformedPhones();

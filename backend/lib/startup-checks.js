@@ -58,21 +58,23 @@ async function reportMalformedPhones() {
 }
 
 function assertProductionConfig() {
-  if (process.env.NODE_ENV !== 'production') return;
+  if (process.env.NODE_ENV !== 'production') return [];
+  const integrations = require('./integrations');
   const errors = [];
   if (require('./env').isTestEnv() || process.env.SEED_MODE === 'test') errors.push('SEED_MODE is test');
   if (process.env.SMS_MOCK === 'true') errors.push('SMS_MOCK is true');
   if (process.env.DEMO_OTP === 'true') errors.push('DEMO_OTP is true');
+  if ((process.env.PAYMENTS_MODE || '').toLowerCase().trim() === 'test') errors.push('PAYMENTS_MODE is test');
+  if (process.env.EMAIL_MOCK === 'true' || integrations.getEmailMode() === 'test') errors.push('EMAIL_MOCK / email test mode is enabled');
+  if (process.env.R2_MOCK === 'true') errors.push('R2_MOCK is true');
+  if (process.env.WHATSAPP_MOCK === 'true' || integrations.getWhatsappMode() === 'test') errors.push('WhatsApp test mode is enabled');
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) errors.push('JWT_SECRET missing or too short');
   if (!process.env.DATABASE_URL) errors.push('DATABASE_URL missing');
   if (!process.env.MSG91_AUTH_KEY) errors.push('MSG91_AUTH_KEY missing');
   if (!process.env.CAPTCHA_SECRET) errors.push('CAPTCHA_SECRET missing');
   if (!process.env.CORS_ORIGINS) errors.push('CORS_ORIGINS missing');
-  
-  if (errors.length > 0) {
-    errors.forEach(e => console.error(e));
-    process.exit(1);
-  }
+
+  return errors;
 }
 
 module.exports = {
