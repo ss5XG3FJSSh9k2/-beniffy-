@@ -36,7 +36,7 @@ export default function DeliveredModal() {
               {t('Order Delivered!', 'ऑर्डर डिलीवर हो गया!', 'অর্ডার ডেলিভারড হয়েছে!')}
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
-              Order #{deliveredModalOrder.id.substring(2).toUpperCase()}
+              {t('Order #', 'ऑर्डर #', 'অর্ডার #')}{deliveredModalOrder.id.substring(2).toUpperCase()}
             </p>
             <div className="points-glow-box" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', width: '100%', margin: '0.25rem 0' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--on-primary)' }}>

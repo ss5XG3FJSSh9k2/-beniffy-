@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useApp } from '../context/AppContext';
 
 export const AppSplash = ({ theme, onDone, role }) => {
+  const { t } = useApp() || {};
   const [out, setOut] = React.useState(false);
   const lockupRef = React.useRef(null);
   const coinRef = React.useRef(null);
@@ -110,7 +112,7 @@ export const AppSplash = ({ theme, onDone, role }) => {
       ) : (
         <>
           {word}
-          <div className="cs-tag">Shop local. Pay less for everything else.</div>
+          <div className="cs-tag">{t ? t('Shop local. Pay less for everything else.', 'स्थानीय दुकान से खरीदें। बाकी सब पर कम भुगतान करें।', 'স্থানীয় দোকান থেকে কিনুন। বাকি সব কিছুতে কম খরচ করুন।') : 'Shop local. Pay less for everything else.'}</div>
         </>
       )}
     </div>

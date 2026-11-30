@@ -70,6 +70,7 @@ export default function AuthForm({ appRole }) {
     const renderSignupEmailField = () => (
       <div className="input-group">
         <label className="input-label" htmlFor="signup-email-input">{t('Email Address', 'ईमेल पता', 'ইমেল ঠিকানা')}</label>
+        {/* i18n-ignore: Email format placeholder */}
         <input id="signup-email-input" type="email" required placeholder="example@beniffy.com" className="text-input" style={missingBorder('email')} value={regEmail} onChange={e => setRegEmail(e.target.value.trim().toLowerCase())} />
         {renderMissing('email')}
       </div>
@@ -135,30 +136,41 @@ export default function AuthForm({ appRole }) {
             
             {isDevMode && (
               <div style={{ background: 'var(--surface-overlay)', padding: '0.75rem', borderRadius: '6px', fontSize: '0.7rem', border: '1px dashed var(--border-color)', color: 'var(--text-muted)', marginBottom: (isCustomerApp || isStockistApp) ? '1rem' : 0 }}>
+                {/* i18n-ignore: Dev-only demo phone list */}
                 <strong>Demo Phone Options:</strong>
                 {isCustomerApp && (
                   <>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div style={{ marginTop: '0.25rem' }}>• 9876543210 (Amit Sen: Customer Garia)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 8765432109 (Radha Roy: Customer Bishnupur)</div>
                   </>
                 )}
                 {isStockistApp && (
                   <>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div style={{ marginTop: '0.25rem' }}>• 7654321098 (Madan Shaw: Stockist Garia, Approved)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 9432109876 (Soumik Banerjee: Stockist Garia, Approved)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 6543210987 (Prabhat Sarkar: Stockist Bishnupur, Approved)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 8432109876 (Gopal Joy: Stockist Bishnupur, Pending KYC)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 8432109999 (Ramesh Kumar: Stockist Garia, Pending KYC)</div>
                   </>
                 )}
                 {isAdminApp && (
                   <>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div style={{ marginTop: '0.25rem' }}>• 9999999999 (Super Admin)</div>
                   </>
                 )}
                 {!isCustomerApp && !isStockistApp && !isAdminApp && (
                   <>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div style={{ marginTop: '0.25rem' }}>• 9876543210 (Customer Garia)</div>
+                    {/* i18n-ignore: Dev-only demo phone list */}
                     <div>• 7654321098 (Stockist Garia)</div>
                   </>
                 )}
@@ -191,6 +203,7 @@ export default function AuthForm({ appRole }) {
                     fontSize: '0.85rem'
                   }}
                 >
+                  {/* i18n-ignore: Native language name in language switcher */}
                   English
                 </button>
                 <span style={{ color: 'var(--text-muted)' }}>·</span>
@@ -250,7 +263,7 @@ export default function AuthForm({ appRole }) {
             {signupIdentifierType === 'email' ? renderSignupEmailField() : renderSignupPhoneField()}
             <div className="input-group">
               <label className="input-label">{t('Full Name', 'पूरा नाम', 'পুরো নাম')}</label>
-              <input id="signup-name-input" type="text" placeholder="e.g. Joy Dev" className="text-input" style={missingBorder('name')} value={regName} onChange={e => setRegName(e.target.value)} />
+              <input id="signup-name-input" type="text" placeholder={t('e.g. Joy Dev', 'जैसे: जय देव', 'যেমন: জয় দেব')} className="text-input" style={missingBorder('name')} value={regName} onChange={e => setRegName(e.target.value)} />
               {renderMissing('name')}
             </div>
             {signupIdentifierType === 'email' ? renderSignupPhoneField() : renderSignupEmailField()}
@@ -385,11 +398,11 @@ export default function AuthForm({ appRole }) {
             </div>
             <div className="input-group">
               <label className="input-label">{t('Delivery Address (optional, you can add this at checkout)', 'डिलीवरी का पता (वैकल्पिक, आप इसे चेकआउट पर जोड़ सकते हैं)', 'ডেলিভারি ঠিকানা (ঐচ্ছিক, আপনি চেকআউটে এটি যোগ করতে পারেন)')}</label>
-              <input type="text" placeholder="e.g. 12 Main Road, Garia" className="text-input" value={regAddress} onChange={e => setRegAddress(e.target.value)} />
+              <input type="text" placeholder={t('e.g. 12 Main Road, Garia', 'जैसे: 12 मेन रोड, गरिया', 'যেমন: ১২ মেন রোড, গড়িয়া')} className="text-input" value={regAddress} onChange={e => setRegAddress(e.target.value)} />
             </div>
             <div className="input-group">
               <label className="input-label">{t('Referral Code (Optional)', 'रेफरल कोड (वैकल्पिक)', 'রেফারেল কোড (ঐচ্ছিক)')}</label>
-              <input type="text" placeholder="e.g. ABC123" className="text-input" value={signupReferralCode} onChange={e => setSignupReferralCode(e.target.value.toUpperCase())} />
+              <input type="text" placeholder={t('e.g. ABC123', 'जैसे: ABC123', 'যেমন: ABC123')} className="text-input" value={signupReferralCode} onChange={e => setSignupReferralCode(e.target.value.toUpperCase())} />
             </div>
 
             <div className="input-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
@@ -449,13 +462,13 @@ export default function AuthForm({ appRole }) {
             {signupIdentifierType === 'email' ? renderSignupEmailField() : renderSignupPhoneField()}
             <div className="input-group">
               <label className="input-label">{t('Owner Name', 'मालिक का नाम', 'মালিকের নাম')}</label>
-              <input id="signup-name-input" type="text" placeholder="e.g. Rafiq Ahmed" className="text-input" style={missingBorder('name')} value={regName} onChange={e => setRegName(e.target.value)} />
+              <input id="signup-name-input" type="text" placeholder={t('e.g. Rafiq Ahmed', 'जैसे: रफ़ीक अहमद', 'যেমন: রফিক আহমেদ')} className="text-input" style={missingBorder('name')} value={regName} onChange={e => setRegName(e.target.value)} />
               {renderMissing('name')}
             </div>
             {signupIdentifierType === 'email' ? renderSignupPhoneField() : renderSignupEmailField()}
             <div className="input-group">
               <label className="input-label">{t('Shop Name', 'दुकान का नाम', 'দোকানের নাম')}</label>
-              <input id="signup-shop-name-input" type="text" placeholder="e.g. Ahmed General Store" className="text-input" style={missingBorder('shopName')} value={regShopName} onChange={e => setRegShopName(e.target.value)} />
+              <input id="signup-shop-name-input" type="text" placeholder={t('e.g. Ahmed General Store', 'जैसे: अहमद जनरल स्टोर', 'যেমন: আহমেদ জেনারেল স্টোর')} className="text-input" style={missingBorder('shopName')} value={regShopName} onChange={e => setRegShopName(e.target.value)} />
               {renderMissing('shopName')}
             </div>
             <div className="input-group">
@@ -476,9 +489,9 @@ export default function AuthForm({ appRole }) {
             <div className="input-group">
               <label className="input-label">{t('KYC Document Type', 'KYC दस्तावेज़ प्रकार', 'KYC ডকুমেন্ট ধরন')} *</label>
               <select id="signup-kyc-type-select" className="text-input" style={missingBorder('kycType')} value={regKycType2} onChange={e => { setRegKycType2(e.target.value); setAadhaarDigits(''); setAadhaarDisplay(''); setAadhaarError(''); setRegKycNumber2(''); }}>
-                <option value="Aadhaar">Aadhaar Card</option>
-                <option value="Voter ID">Voter ID</option>
-                <option value="Trade License">Trade License</option>
+                <option value="Aadhaar">{t('Aadhaar Card', 'आधार कार्ड', 'আধার কার্ড')}</option>
+                <option value="Voter ID">{t('Voter ID', 'वोटर आईडी', 'ভোটার আইডি')}</option>
+                <option value="Trade License">{t('Trade License', 'ट्रेड लाइसेंस', 'ট্রেড লাইসেন্স')}</option>
               </select>
               {renderMissing('kycType')}
             </div>
@@ -540,7 +553,7 @@ export default function AuthForm({ appRole }) {
             </div>
             <div className="input-group">
               <label className="input-label">{t('Shop Address', 'दुकान का पता', 'দোকানের ঠিকানা')} *</label>
-              <input id="signup-address-input" type="text" placeholder="e.g. Shop 5, Market Road" className="text-input" style={missingBorder('address')} value={regAddress} onChange={e => setRegAddress(e.target.value)} />
+              <input id="signup-address-input" type="text" placeholder={t('e.g. Shop 5, Market Road', 'जैसे: दुकान 5, मार्केट रोड', 'যেমন: দোকান ৫, মার্কেট রোড')} className="text-input" style={missingBorder('address')} value={regAddress} onChange={e => setRegAddress(e.target.value)} />
               {renderMissing('address')}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--accent)', background: 'var(--success-glow)', border: '1px solid var(--border-color)', borderRadius: '6px', padding: '0.5rem', margin: '0.5rem 0' }}>

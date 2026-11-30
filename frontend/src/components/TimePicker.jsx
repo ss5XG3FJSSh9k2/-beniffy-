@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Clock } from 'lucide-react';
 import { ModalLayer } from './ModalLayer';
+import { useApp } from '../context/AppContext';
 
 export const TimePicker = ({ value, onChange }) => {
+  const { t } = useApp() || {};
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState({ hour12: '12', minute: '00', meridiem: 'AM' });
   const selectedHourRef = useRef(null);
@@ -202,7 +204,7 @@ export const TimePicker = ({ value, onChange }) => {
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-              <button className="btn btn-secondary" onClick={() => setIsOpen(false)}>Cancel</button>
+              <button className="btn btn-secondary" onClick={() => setIsOpen(false)}>{t ? t('Cancel', 'रद्द करें', 'বাতিল করুন') : 'Cancel'}</button>
               <button className="btn btn-accent" onClick={handleOk}>OK</button>
             </div>
           </div>

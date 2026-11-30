@@ -100,15 +100,22 @@ export default function CustomerProfile() {
                                 if (res.ok) {
                                   currentUser.region_id = newReg;
                                   if (data.cleared_partner_name) {
-                                    showToast(`Region updated. Your binding with ${data.cleared_partner_name} was cleared as they do not serve the new area.`, 'warning');
+                                    showToast(
+                                      t(
+                                        `Region updated. Your binding with ${data.cleared_partner_name} was cleared as they do not serve the new area.`,
+                                        `क्षेत्र अपडेट हो गया। ${data.cleared_partner_name} के साथ आपका जुड़ाव हटा दिया गया है क्योंकि वे नए क्षेत्र में सेवा नहीं देते हैं।`,
+                                        `অঞ্চল আপডেট হয়েছে। ${data.cleared_partner_name}-এর সাথে আপনার সংযোগ সরানো হয়েছে কারণ তাঁরা নতুন এলাকায় পরিষেবা দেন না।`
+                                      ),
+                                      'warning'
+                                    );
                                   } else {
-                                    showToast('Region updated successfully', 'success');
+                                    showToast(t('Region updated successfully', 'क्षेत्र सफलतापूर्वक अपडेट हो गया', 'অঞ্চল সফলভাবে আপডেট হয়েছে'), 'success');
                                   }
                                 } else {
                                   showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
                                 }
                               } catch (err) {
-                                showToast('Network error updating region', 'error');
+                                showToast(t('Network error updating region', 'क्षेत्र अपडेट करने में नेटवर्क त्रुटि', 'অঞ্চল আপডেট করতে নেটওয়ার্ক সমস্যা'), 'error');
                               }
                             }}
                           >
@@ -308,6 +315,7 @@ export default function CustomerProfile() {
                                   cursor: 'pointer'
                                 }}
                               >
+                                {/* i18n-ignore: Native language name in language switcher */}
                                 English
                               </button>
                               <button

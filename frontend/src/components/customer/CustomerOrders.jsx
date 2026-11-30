@@ -223,7 +223,7 @@ export default function CustomerOrders() {
                                         setFeedbackReason('');
                                       }}
                                     >
-                                      Rate Shop
+                                      {t('Rate Shop', 'दुकान को रेट करें', 'দোকান রেট করুন')}
                                     </button>
                                   ) : (
                                     <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{new Date(o.created_at).toLocaleDateString()}</span>
@@ -246,8 +246,8 @@ export default function CustomerOrders() {
                   {submittingFeedbackOrder && submittingFeedbackOrder.customer_id === currentUser.id && (
                     <div style={{ position: 'absolute', inset: 0, background: 'var(--bg-main)', zIndex: 'var(--z-sheet-raised)', display: 'flex', flexDirection: 'column', padding: '1.5rem', justifyContent: 'center' }}>
                       <div className="glass-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                        <h3 style={{ fontSize: '1.1rem', color: 'var(--text-main)' }}>Rate Grocery Store (§11)</h3>
-                        <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Rate service quality at {submittingFeedbackOrder.stockist_name}</p>
+                        <h3 style={{ fontSize: '1.1rem', color: 'var(--text-main)' }}>{t('Rate Grocery Store (§11)', 'किराना दुकान को रेट करें (§11)', 'মুদি দোকান রেট করুন (§11)')}</h3>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{t('Rate service quality at', 'यहाँ की सेवा को रेट करें:', 'এখানকার পরিষেবা রেট করুন:')} {submittingFeedbackOrder.stockist_name}</p>
                         
                         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
                           {[1,2,3,4,5].map(star => (
@@ -262,11 +262,11 @@ export default function CustomerOrders() {
                         </div>
 
                         <div className="input-group">
-                          <label className="input-label">Details / Comment</label>
+                          <label className="input-label">{t('Details / Comment', 'विवरण / टिप्पणी', 'বিস্তারিত / মন্তব্য')}</label>
                           <textarea 
                             className="text-input" 
                             style={{ height: '60px', fontSize: '0.75rem' }} 
-                            placeholder="e.g. Fresh potatoes, quick preparation!"
+                            placeholder={t('e.g. Fresh potatoes, quick preparation!', 'जैसे: ताज़ा आलू, जल्दी पैक किया!', 'যেমন: তাজা আলু, তাড়াতাড়ি প্যাক করেছে!')}
                             value={feedbackReason}
                             onChange={e => setFeedbackReason(e.target.value)}
                           />
@@ -274,10 +274,10 @@ export default function CustomerOrders() {
 
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button className="btn btn-accent" style={{ flex: 1 }} onClick={() => handleSaveFeedback('CUSTOMER')}>
-                            Submit Rating
+                            {t('Submit Rating', 'रेटिंग भेजें', 'রেটিং পাঠান')}
                           </button>
                           <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setSubmittingFeedbackOrder(null)}>
-                            Cancel
+                            {t('Cancel', 'रद्द करें', 'বাতিল করুন')}
                           </button>
                         </div>
                       </div>

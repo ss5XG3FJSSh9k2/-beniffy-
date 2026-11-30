@@ -15,6 +15,7 @@ export default function DevToolsFooter() {
               style={{ cursor: 'pointer' }}
             />
             <span style={{ fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)' }}>
+              {/* i18n-ignore: Developer-only toggle */}
               Show Developer Options (Live Gateway Log Stream & DB Row Inspector)
             </span>
           </label>

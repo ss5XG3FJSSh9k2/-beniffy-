@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE } from '../lib/api';
+import { useApp } from '../context/AppContext';
 
 export const AlternativeShops = ({ productName, regionId, excludeStockistId, onStartNewOrder }) => {
+  const { t } = useApp() || {};
   const [alts, setAlts] = useState([]);
   useEffect(() => {
     fetch(`${API_BASE}/products/search-alternatives?name=${encodeURIComponent(productName)}&regionId=${regionId}&excludeStockistId=${excludeStockistId}`)
@@ -14,7 +16,7 @@ export const AlternativeShops = ({ productName, regionId, excludeStockistId, onS
 
   return (
     <div style={{ marginTop: '0.4rem', fontSize: '0.65rem', background: 'var(--warning-glow)', border: '1px dashed var(--warning)', borderRadius: '6px', padding: '0.35rem', width: '100%' }}>
-      <span style={{ color: 'var(--warning-text)', fontWeight: 'bold' }}>Also available at:</span>
+      <span style={{ color: 'var(--warning-text)', fontWeight: 'bold' }}>{t ? t('Also available at:', 'यहाँ भी उपलब्ध:', 'এখানেও পাওয়া যাচ্ছে:') : 'Also available at:'}</span>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.2rem' }}>
         {alts.map(alt => (
           <div key={alt.shopId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -24,7 +26,7 @@ export const AlternativeShops = ({ productName, regionId, excludeStockistId, onS
               style={{ border: 'none', cursor: 'pointer', fontSize: '0.55rem', padding: '0.1rem 0.3rem' }}
               onClick={() => onStartNewOrder && onStartNewOrder(alt.shopId, productName)}
             >
-              Order Here
+              {t ? t('Order Here', 'यहाँ ऑर्डर करें', 'এখানে অর্ডার করুন') : 'Order Here'}
             </button>
           </div>
         ))}

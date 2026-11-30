@@ -131,9 +131,55 @@ function walk(node, relFile) {
   }
 }
 
+const HARDCODED_SCOPES = [
+  'src/components/customer',
+  'src/components/auth',
+  'src/components/layout',
+  'src/components/AlternativeShops.jsx',
+  'src/components/AppSplash.jsx',
+  'src/components/BeniffyWordmark.jsx',
+  'src/components/FieldError.jsx',
+  'src/components/LeaveGuardModal.jsx',
+  'src/components/MemoizedRows.jsx',
+  'src/components/ModalLayer.jsx',
+  'src/components/NotificationPanel.jsx',
+  'src/components/NumberStepper.jsx',
+  'src/components/OtpInput.jsx',
+  'src/components/PanelErrorBoundary.jsx',
+  'src/components/PhoneInput.jsx',
+  'src/components/ProductImage.jsx',
+  'src/components/ThemeToggle.jsx',
+  'src/components/TimePicker.jsx',
+  'src/components/ToastView.jsx',
+  'src/components/UnsavedChangesBar.jsx',
+  'src/components/UpiQrCode.jsx',
+  'src/main.jsx'
+];
+
+const ATTRS = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label']);
+const CALLS = new Set(['showToast', 'triggerConfirmModal', 'triggerInfoModal', 'setLoginErrorMessage', 'alert']);
+const isHardcodedOk = (s) => !/[A-Za-z]{2,}/.test(s) || /^(Beniffy|OTP|KYC|GST|UPI|COD|ID|PIN|IFSC|PAN|OK|N\/A|₹|FastNet)$/i.test(s.trim());
+
+function isInHardcodedScope(relFromFrontend) {
+  return HARDCODED_SCOPES.some(scope => relFromFrontend === scope || relFromFrontend.startsWith(scope + '/'));
+}
+
+function getIgnoreReason(srcLines, lineNum) {
+  if (lineNum < 2) return null;
+  const prev = srcLines[lineNum - 2] || '';
+  const m = prev.match(/(?:\/\/|\/\*)\s*i18n-ignore:\s*(.+?)(?:\*\/\s*\}?)?$/);
+  if (!m) return null;
+  const reason = m[1].trim();
+  return reason.length > 0 ? reason : null;
+}
+
 const srcFiles = walkFrontendSrc(srcDir);
+const hardcodedViolations = [];
+const ignoredEntries = [];
+
 for (const file of srcFiles) {
   const code = fs.readFileSync(file, 'utf8');
+  const srcLines = code.split(/\r?\n/);
   const ast = espree.parse(code, {
     ecmaVersion: 'latest',
     sourceType: 'module',
@@ -141,16 +187,88 @@ for (const file of srcFiles) {
     loc: true,
     range: true
   });
-  const relFile = 'frontend/src/' + path.relative(srcDir, file).replace(/\\/g, '/');
+  const relFromFrontend = path.relative(path.resolve(__dirname, '..'), file).replace(/\\/g, '/');
+  const relFile = 'frontend/' + relFromFrontend;
   walk(ast, relFile);
+
+  if (isInHardcodedScope(relFromFrontend)) {
+    const visitHardcoded = (n, inT) => {
+      if (!n || typeof n.type !== 'string') return;
+      if (n.type === 'CallExpression' && n.callee && n.callee.name === 't') inT = true;
+      if (!inT) {
+        let hit = null;
+        if (n.type === 'JSXText' && !isHardcodedOk(n.value)) {
+          const leadingNewlines = (n.value.match(/^\s*/)[0].match(/\r?\n/g) || []).length;
+          hit = { line: n.loc.start.line + leadingNewlines, kind: 'text', text: n.value.trim() };
+        } else if (
+          n.type === 'JSXAttribute' &&
+          n.name &&
+          ATTRS.has(n.name.name) &&
+          n.value &&
+          n.value.type === 'Literal' &&
+          !isHardcodedOk(String(n.value.value))
+        ) {
+          hit = { line: n.loc.start.line, kind: n.name.name, text: String(n.value.value) };
+        } else if (
+          n.type === 'CallExpression' &&
+          n.callee &&
+          CALLS.has(n.callee.name) &&
+          n.arguments[0] &&
+          (n.arguments[0].type === 'Literal' || n.arguments[0].type === 'TemplateLiteral')
+        ) {
+          const s = n.arguments[0].type === 'Literal'
+            ? n.arguments[0].value
+            : n.arguments[0].quasis.map(q => q.value.cooked).join('…');
+          if (typeof s === 'string' && !isHardcodedOk(s)) {
+            hit = { line: n.loc.start.line, kind: n.callee.name, text: s };
+          }
+        }
+        if (hit) {
+          const reason = getIgnoreReason(srcLines, hit.line);
+          if (reason) {
+            ignoredEntries.push({ file: relFile, line: hit.line, kind: hit.kind, text: hit.text, reason });
+          } else {
+            hardcodedViolations.push({ file: relFile, ...hit });
+          }
+        }
+      }
+      for (const k of Object.keys(n)) {
+        if (k === 'loc' || k === 'parent' || k === 'range') continue;
+        const v = n[k];
+        if (Array.isArray(v)) v.forEach(c => visitHardcoded(c, inT));
+        else if (v && typeof v.type === 'string') visitHardcoded(v, inT);
+      }
+    };
+    visitHardcoded(ast, false);
+  }
 }
 
+if (ignoredEntries.length > 0) {
+  console.log(`ℹ check-i18n: ${ignoredEntries.length} i18n-ignore entry(s):`);
+  for (const ig of ignoredEntries) {
+    console.log(`  ${ig.file}:${ig.line} [${ig.kind}] ${JSON.stringify(ig.text)} — reason: ${ig.reason}`);
+  }
+}
+
+let failed = false;
 if (violations.length > 0) {
   console.error(`✗ check-i18n: Found ${violations.length} untranslated t() call(s) with identical en/hi/bn strings:`);
   for (const v of violations) {
     console.error(`  ${v.file}:${v.line} — ${JSON.stringify(v.text)}`);
   }
+  failed = true;
+}
+
+if (hardcodedViolations.length > 0) {
+  console.error(`✗ check-i18n: Found ${hardcodedViolations.length} hard-coded English string(s) outside t():`);
+  for (const h of hardcodedViolations) {
+    console.error(`  ${h.file}:${h.line} [${h.kind}] ${JSON.stringify(h.text)}`);
+  }
+  failed = true;
+}
+
+if (failed) {
   process.exit(1);
 }
 
-console.log(`✓ check-i18n: 0 violations (all t() calls across ${srcFiles.length} frontend/src files have distinct translations).`);
+console.log(`✓ check-i18n: 0 violations (all t() calls and scoped UI strings across ${srcFiles.length} frontend/src files are translated).`);

@@ -11,10 +11,10 @@ export default function AppFooter() {
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
             <BeniffyWordmark size={22} />
-            <p style={{ margin: 0 }}>Shop local. Pay less for everything else.</p>
+            <p style={{ margin: 0 }}>{t('Shop local. Pay less for everything else.', 'स्थानीय दुकान से खरीदें। बाकी सब पर कम भुगतान करें।', 'স্থানীয় দোকান থেকে কিনুন। বাকি সব কিছুতে কম খরচ করুন।')}</p>
           </div>
           {/* TODO(owner): registered company name, CIN, address, phone required before public launch. */}
-          {supportEmail && <p style={{ margin: 0 }}>Email: {supportEmail}</p>}
+          {supportEmail && <p style={{ margin: 0 }}>{t('Email:', 'ईमेल:', 'ইমেল:')} {supportEmail}</p>}
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.5rem' }}>
             <button style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer' }} onClick={() => setShowPrivacyPolicyModal(true)}>
               {t('Privacy Policy', 'गोपनीयता नीति', 'গোপনীয়তা নীতি')}

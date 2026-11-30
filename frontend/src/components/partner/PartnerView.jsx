@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppSplash } from '../../components/AppSplash';
-import { BarChart2, Bell, Clock, LogOut, MapPin, MessageSquare, Package, Store, User } from 'lucide-react';
+import { BarChart2, Bell, Clock, LogOut, MapPin, MessageSquare, Package, Phone, Store, User } from 'lucide-react';
 import { LeaveGuardModal } from '../../components/LeaveGuardModal';
 import { ModalLayer } from '../../components/ModalLayer';
 import { PanelErrorBoundary } from '../../components/PanelErrorBoundary';
@@ -86,8 +86,8 @@ export default function PartnerView() {
                         {n.body}
                         {(n.customer_phone || n.phone) && (
                           <div style={{ marginTop: '0.25rem' }}>
-                            <a href={`tel:${n.customer_phone || n.phone}`} className="btn btn-secondary" style={{ fontSize: '0.6rem', padding: '0.15rem 0.4rem', textDecoration: 'none' }} onClick={e => e.stopPropagation()}>
-                              📞 Call
+                            <a href={`tel:${n.customer_phone || n.phone}`} className="btn btn-secondary" style={{ fontSize: '0.6rem', padding: '0.15rem 0.4rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }} onClick={e => e.stopPropagation()}>
+                              <Phone size={11} /> {t('Call', 'कॉल करें', 'কল করুন')}
                             </a>
                           </div>
                         )}

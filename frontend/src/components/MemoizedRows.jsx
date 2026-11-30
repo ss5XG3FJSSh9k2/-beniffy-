@@ -1,7 +1,9 @@
 import React from 'react';
 import { plural } from '../lib/format';
+import { useApp } from '../context/AppContext';
 
 export const MemoizedStockistRow = React.memo(({ stockist, regionName, onDetails, onDeactivate }) => {
+  const { t } = useApp() || {};
   return (
     <tr>
       <td>
@@ -21,7 +23,7 @@ export const MemoizedStockistRow = React.memo(({ stockist, regionName, onDetails
         <div style={{ display: 'flex', gap: '0.35rem' }}>
           {onDetails && (
             <button className="btn btn-secondary" style={{ padding: '0.2rem 0.4rem', fontSize: '0.65rem' }} onClick={() => onDetails(stockist)}>
-              Details
+              {t ? t('Details', 'विवरण', 'বিবরণ') : 'Details'}
             </button>
           )}
           {onDeactivate && (

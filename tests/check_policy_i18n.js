@@ -120,7 +120,7 @@ async function run() {
         await page.screenshot({ path: path.join(screenshotsDir, `policy_${modal.key}_${lang}.png`) });
 
         // Close modal
-        await dialog.locator('button[aria-label="Close"]').click();
+        await dialog.locator('button[aria-label="Close"], button[aria-label="बंद करें"], button[aria-label="বন্ধ করুন"]').click();
         await dialog.waitFor({ state: 'detached', timeout: 3000 });
       }
 

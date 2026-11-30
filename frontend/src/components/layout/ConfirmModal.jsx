@@ -44,6 +44,7 @@ export default function ConfirmModal() {
                   data-testid="confirm-typed-input"
                   value={confirmTypedText}
                   onChange={(e) => setConfirmTypedText(e.target.value)}
+                  // i18n-ignore: Typed RESET confirmation keyword
                   placeholder="RESET"
                   autoFocus
                   style={{ padding: '0.4rem 0.6rem', fontSize: '0.85rem' }}

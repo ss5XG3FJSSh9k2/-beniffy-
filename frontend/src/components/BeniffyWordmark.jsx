@@ -12,6 +12,7 @@ export const BeniffyWordmark = ({ size = 24, role }) => {
         color: 'var(--text-main)',
         fontFamily: '"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif'
       }}>
+        {/* i18n-ignore: Brand wordmark syllable */}
         <span aria-hidden="true">ben</span>
         <span aria-hidden="true" style={{ position: 'relative', display: 'inline-block' }}>
           ı
@@ -26,6 +27,7 @@ export const BeniffyWordmark = ({ size = 24, role }) => {
             background: '#EE6E4D'
           }}></span>
         </span>
+        {/* i18n-ignore: Brand wordmark syllable */}
         <span aria-hidden="true">ffy</span>
       </span>
       {role && (

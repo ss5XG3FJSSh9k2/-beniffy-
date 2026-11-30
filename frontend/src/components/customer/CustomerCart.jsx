@@ -97,15 +97,15 @@ export default function CustomerCart() {
                                   <Clock size={14} /> {t('Select Pickup Slot (Required)', 'पिकअप समय चुनें (आवश्यक)', 'পিকআপ সময় নির্বাচন করুন (প্রয়োজনীয়)')}
                                 </div>
                                 {groupEntries.length === 0 ? (
-                                  <div style={{ color: 'var(--danger-text)', fontSize: '0.8rem', padding: '0.25rem 0' }}>Could not determine which shop this order is from. Please remove and re-add your items.</div>
+                                  <div style={{ color: 'var(--danger-text)', fontSize: '0.8rem', padding: '0.25rem 0' }}>{t('Could not determine which shop this order is from. Please remove and re-add your items.', 'यह ऑर्डर किस दुकान से है, पता नहीं चल सका। कृपया अपने आइटम हटाकर फिर से जोड़ें।', 'এই অর্ডারটি কোন দোকানের তা বোঝা যায়নি। অনুগ্রহ করে আইটেম সরিয়ে আবার যোগ করুন।')}</div>
                                 ) : (
                                   groupEntries.map(([sid, sName]) => {
                                     const stockist = customerStockists.find(s => s.id === sid) || { id: sid, opening_time: '08:00', closing_time: '20:00', prep_eta_minutes: 10 };
                                     let SLOTS = [];
                                     let slotErr = null;
                                     try { SLOTS = getAvailableSlots(stockist); } catch (err) { slotErr = err; }
-                                    if (slotErr) return <div key={sid} style={{ fontSize: '0.8rem', color: 'var(--danger-text)', padding: '0.2rem 0' }}><strong>{sName}:</strong> Could not load pickup times.</div>;
-                                    if (!SLOTS || SLOTS.length === 0) return <div key={sid} style={{ fontSize: '0.8rem', color: 'var(--danger-text)', padding: '0.2rem 0' }}><strong>{sName}:</strong> This shop has no pickup times available. Please choose Home Delivery or try another shop.</div>;
+                                    if (slotErr) return <div key={sid} style={{ fontSize: '0.8rem', color: 'var(--danger-text)', padding: '0.2rem 0' }}><strong>{sName}:</strong> {t('Could not load pickup times.', 'पिकअप समय लोड नहीं हो सका।', 'পিকআপের সময় লোড করা যায়নি।')}</div>;
+                                    if (!SLOTS || SLOTS.length === 0) return <div key={sid} style={{ fontSize: '0.8rem', color: 'var(--danger-text)', padding: '0.2rem 0' }}><strong>{sName}:</strong> {t('This shop has no pickup times available. Please choose Home Delivery or try another shop.', 'इस दुकान के लिए पिकअप समय उपलब्ध नहीं है। कृपया होम डिलीवरी चुनें या दूसरी दुकान देखें।', 'এই দোকানে পিকআপের কোনো সময় নেই। অনুগ্রহ করে হোম ডেলিভারি বেছে নিন বা অন্য দোকান দেখুন।')}</div>;
                                     return (
                                       <div key={sid} style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{sName}:</div>
@@ -456,6 +456,7 @@ export default function CustomerCart() {
 
                           {/* Bill Summary */}
                           <div className="glass-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                            {/* i18n-ignore: Dev-only cart debug line */}
                             {isDevMode && (<div style={{color:'cyan',fontSize:'0.6rem'}}>dev: fulfilment={cartFulfillment} · shops={Object.keys(cartPickupSlots).length}</div>)}
                             <h3 style={{ fontSize: '0.95rem', marginBottom: '0.25rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>{t('Bill Summary', 'बिल विवरण', 'বিলের সারাংশ')}</h3>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-muted)' }}>

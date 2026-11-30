@@ -229,18 +229,19 @@ export default function CustomerView() {
                         <ArrowLeft size={16} />
                       </button>
                       <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', fontWeight: 'bold', fontSize: '0.75rem' }}>
+                        {/* i18n-ignore: Brand initials avatar */}
                         FN
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>Beniffy Updates</span>
-                        <span style={{ fontSize: '0.55rem', opacity: 0.8 }}>online</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>{t('Beniffy Updates', 'Beniffy अपडेट्स', 'Beniffy আপডেট')}</span>
+                        <span style={{ fontSize: '0.55rem', opacity: 0.8 }}>{t('online', 'ऑनलाइन', 'অনলাইন')}</span>
                       </div>
                     </div>
 
                     {/* Chat Body */}
                     <div style={{ flex: 1, padding: '1rem 0.75rem', overflowY: 'auto', background: 'var(--bg-main)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                       <div style={{ alignSelf: 'center', background: 'var(--text-main)', color: 'var(--text-muted)', padding: '0.2' + 'rem 0.4' + 'rem', borderRadius: '4px', fontSize: '0.55rem', textTransform: 'uppercase' }}>
-                        Today
+                        {t('Today', 'आज', 'আজ')}
                       </div>
                       
                       {/* Message Bubble */}
@@ -264,7 +265,7 @@ export default function CustomerView() {
                         style={{ width: '100%', padding: '0.5rem', fontSize: '0.75rem', fontWeight: 'bold' }}
                         onClick={() => setSimulatedWaMessage(null)}
                       >
-                        Close Preview
+                        {t('Close Preview', 'प्रीव्यू बंद करें', 'প্রিভিউ বন্ধ করুন')}
                       </button>
                     </div>
                   </div>
@@ -323,7 +324,7 @@ export default function CustomerView() {
                         </select>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        <button className="btn btn-accent" onClick={() => { if (!rescheduleSlot) { showToast('Pick a slot first', 'error'); return; } handleNoShowAction(noShowAlert.orderId, 'RESCHEDULE', rescheduleSlot); }}>
+                        <button className="btn btn-accent" onClick={() => { if (!rescheduleSlot) { showToast(t('Pick a slot first', 'पहले एक समय चुनें', 'আগে একটি সময় বেছে নিন'), 'error'); return; } handleNoShowAction(noShowAlert.orderId, 'RESCHEDULE', rescheduleSlot); }}>
                           <RefreshCw size={14} /> {t('Reschedule Pickup (once free)', 'पिकअप पुनः निर्धारित करें (एक बार मुफ्त)', 'পুনরায় পিকআপ (একবার বিনামূল্যে)')}
                         </button>
                         <button className="btn btn-danger" onClick={() => handleNoShowAction(noShowAlert.orderId, 'CANCEL')}>
@@ -356,7 +357,7 @@ export default function CustomerView() {
                       <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('Delivering to', 'डिलीवरी पता', 'ডেলিভারি ঠিকানা')}</p>
                       <h4 style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>{currentUser.name} ({activeRegionName})</h4>
                     </div>
-                    <button onClick={handleLogout} className="badge badge-danger" style={{ border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '0.25rem 0.5rem' }}>Logout</button>
+                    <button onClick={handleLogout} className="badge badge-danger" style={{ border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '0.25rem 0.5rem' }}>{t('Logout', 'लॉग आउट', 'লগ আউট')}</button>
                   </div>
 
                   <CustomerStore />
@@ -474,7 +475,7 @@ export default function CustomerView() {
                               <strong style={{ fontSize: '0.85rem' }}>{order.stockist_name}</strong>
                               <span style={{ fontSize: '0.7rem', color: 'var(--accent)', fontWeight: 'bold' }}>{formatOrderStatusDisplay(order.status, order.fulfillment_type)} ›</span>
                               {activeOrderList.length > 1 && (
-                                <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{i + 1} of {activeOrderList.length}</span>
+                                <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{i + 1} {t('of', 'में से', 'এর মধ্যে')} {activeOrderList.length}</span>
                               )}
                             </div>
                             {etaLabel(order) && (

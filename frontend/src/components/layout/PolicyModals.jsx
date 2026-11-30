@@ -15,7 +15,7 @@ export function PrivacyPolicyModal() {
               <h3 id="privacy-modal-title">{t('Privacy Policy', 'गोपनीयता नीति', 'গোপনীয়তা নীতি')}</h3>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t('Close', 'बंद करें', 'বন্ধ করুন')}
                 style={{
                   width: '32px',
                   height: '32px',
@@ -51,7 +51,7 @@ export function PrivacyPolicyModal() {
               <p><strong>{t('User Rights:', 'उपयोगकर्ता अधिकार:', 'ব্যবহারকারীর অধিকার:')}</strong> {t('Right to access, correct, and request deletion of personal data via privacy@beniffy.com.', 'privacy@beniffy.com के माध्यम से व्यक्तिगत डेटा तक पहुँचने, उसे सुधारने और हटाने का अनुरोध करने का अधिकार।', 'privacy@beniffy.com-এর মাধ্যমে ব্যক্তিগত ডেটা অ্যাক্সেস, সংশোধন এবং মুছে ফেলার অনুরোধ করার অধিকার।')}</p>
             </div>
             <div style={{ textAlign: 'right', marginTop: '1.5rem' }}>
-              <button className="btn btn-primary" onClick={() => setShowPrivacyPolicyModal(false)}>Close</button>
+              <button className="btn btn-primary" onClick={() => setShowPrivacyPolicyModal(false)}>{t('Close', 'बंद करें', 'বন্ধ করুন')}</button>
             </div>
             </PanelErrorBoundary>
           </div>
@@ -71,7 +71,7 @@ export function TermsModal() {
               <h3 id="terms-modal-title">{t('Terms & Conditions', 'नियम एवं शर्तें', 'শর্তাবলী')}</h3>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t('Close', 'बंद करें', 'বন্ধ করুন')}
                 style={{
                   width: '32px',
                   height: '32px',
@@ -106,7 +106,7 @@ export function TermsModal() {
               <p><strong>{t('Points & Loyalty:', 'पॉइंट्स और लॉयल्टी:', 'পয়েন্টস ও লয়্যালটি:')}</strong> {t('Points earned only on DELIVERED orders. Non-transferable, non-cashable, redeemable only against platform ISP services.', 'पॉइंट्स केवल डिलीवर किए गए ऑर्डर पर अर्जित होते हैं। अहस्तांतरणीय, गैर-नकदीकरणीय, केवल प्लेटफ़ॉर्म इंटरनेट सेवाओं के विरुद्ध रिडीम करने योग्य।', 'পয়েন্ট কেবল ডেলিভারি হওয়া অর্ডারে অর্জিত হয়। অ-হস্তান্তরযোগ্য, নগদযোগ্য নয়, কেবল প্ল্যাটফর্ম ইন্টারনেট পরিষেবার বিপরীতে রিডিমযোগ্য।')}</p>
             </div>
             <div style={{ textAlign: 'right', marginTop: '1.5rem' }}>
-              <button className="btn btn-primary" onClick={() => setShowTermsModal(false)}>Close</button>
+              <button className="btn btn-primary" onClick={() => setShowTermsModal(false)}>{t('Close', 'बंद करें', 'বন্ধ করুন')}</button>
             </div>
             </PanelErrorBoundary>
           </div>
@@ -126,7 +126,7 @@ export function RefundPolicyModal() {
               <h3 id="refund-modal-title">{t('Refund Policy', 'रिफंड नीति', 'রিফান্ড নীতি')}</h3>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t('Close', 'बंद करें', 'বন্ধ করুন')}
                 style={{
                   width: '32px',
                   height: '32px',
@@ -168,7 +168,7 @@ export function RefundPolicyModal() {
               </p>
             </div>
             <div style={{ textAlign: 'right', marginTop: '1.5rem' }}>
-              <button className="btn btn-primary" onClick={() => setShowRefundPolicyModal(false)}>Close</button>
+              <button className="btn btn-primary" onClick={() => setShowRefundPolicyModal(false)}>{t('Close', 'बंद करें', 'বন্ধ করুন')}</button>
             </div>
             </PanelErrorBoundary>
           </div>
@@ -188,7 +188,7 @@ export function CookiesPolicyModal() {
               <h3 id="cookies-modal-title">{t('Cookies Policy', 'कुकीज़ नीति', 'কুকিজ নীতি')}</h3>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t('Close', 'बंद करें', 'বন্ধ করুন')}
                 style={{
                   width: '32px',
                   height: '32px',
@@ -222,7 +222,7 @@ export function CookiesPolicyModal() {
               <p><strong>{t('Control:', 'नियंत्रण:', 'নিয়ন্ত্রণ:')}</strong> {t('You can manage or decline non-essential cookies via browser settings or the consent banner.', 'आप ब्राउज़र सेटिंग्स या सहमति बैनर के माध्यम से गैर-आवश्यक कुकीज़ को प्रबंधित या अस्वीकार कर सकते हैं।', 'আপনি ব্রাউজার সেটিংস বা সম্মতি ব্যানারের মাধ্যমে অপ্রয়োজনীয় কুকিজ পরিচালনা বা প্রত্যাখ্যান করতে পারেন।')}</p>
             </div>
             <div style={{ textAlign: 'right', marginTop: '1.5rem' }}>
-              <button className="btn btn-primary" onClick={() => setShowCookiesPolicyModal(false)}>Close</button>
+              <button className="btn btn-primary" onClick={() => setShowCookiesPolicyModal(false)}>{t('Close', 'बंद करें', 'বন্ধ করুন')}</button>
             </div>
             </PanelErrorBoundary>
           </div>

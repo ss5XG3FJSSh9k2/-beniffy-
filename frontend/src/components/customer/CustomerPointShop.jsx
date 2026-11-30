@@ -18,7 +18,10 @@ export default function CustomerPointShop() {
 
                           const handleRedeemPackage = (pkg, partner) => {
                             if (customerBalance < pkg.point_cost) {
-                              showToast(`Need ${formatPoints(pkg.point_cost)}. You have ${formatPoints(customerBalance)}`, 'error');
+                              showToast(
+                                `${t('Need', 'चाहिए', 'দরকার')} ${formatPoints(pkg.point_cost)}. ${t('You have', 'आपके पास हैं', 'আপনার কাছে আছে')} ${formatPoints(customerBalance)}`,
+                                'error'
+                              );
                               return;
                             }
 
@@ -55,7 +58,7 @@ export default function CustomerPointShop() {
                                     showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
                                   }
                                 } catch (err) {
-                                  showToast('Redemption error', 'error');
+                                  showToast(t('Redemption error', 'रिडीम करने में गड़बड़ी', 'রিডিম করতে সমস্যা হয়েছে'), 'error');
                                 }
                               },
                               false,

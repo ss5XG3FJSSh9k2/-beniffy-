@@ -1,6 +1,6 @@
 import React from 'react';
 import { API_BASE } from '../../lib/api';
-import { AlertCircle, BarChart2, Check, CheckCircle2, Edit, Package, UserCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, BarChart2, Check, CheckCircle2, Edit, Package, UserCheck } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { isWithinOpeningHours } from '../../lib/hours';
 import { plural } from '../../lib/format';
@@ -402,8 +402,9 @@ export default function StockistAnalytics() {
                         </h3>
 
                         {(Math.abs(parseFloat(editProdPrice || 0) - editingProduct.price) > 0.001 || Math.abs(parseFloat(editProdCostPrice || 0) - editingProduct.cost_price) > 0.001) && (
-                          <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger)', padding: '0.5rem', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--danger-text)' }}>
-                            ⚠️ Price change detected. A new bill is required.
+                          <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger)', padding: '0.5rem', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--danger-text)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                            <span>{t('Price change detected. A new bill is required.', 'कीमत में बदलाव का पता चला। नया बिल ज़रूरी है।', 'দাম পরিবর্তন হয়েছে। নতুন বিল আপলোড করতে হবে।')}</span>
                           </div>
                         )}
                         
@@ -493,7 +494,8 @@ export default function StockistAnalytics() {
                         <div className="input-group">
                           {!editProdBillFile && (
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                              <span>✓ A bill photo is already on file. You only need to upload a new one if you change the price.</span>
+                              <Check size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                              <span>{t('A bill photo is already on file. You only need to upload a new one if you change the price.', 'बिल फोटो पहले से मौजूद है। कीमत बदलने पर ही नया बिल अपलोड करना होगा।', 'বিলের ছবি আগে থেকেই আছে। শুধু দাম বদলালে নতুন ছবি আপলোড করতে হবে।')}</span>
                             </div>
                           )}
                           <label className="input-label">

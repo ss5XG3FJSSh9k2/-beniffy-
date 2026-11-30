@@ -82,12 +82,12 @@ export default function CustomerStore() {
                                         </span>
                                         {s.delivery_radius_km && (
                                           <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                                            • {s.delivery_radius_km}km radius
+                                            • {s.delivery_radius_km} {t('km radius', 'किमी दायरा', 'কিমি এলাকা')}
                                           </span>
                                         )}
                                         {s.min_order_amount && (
                                           <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                                            • Min ₹{s.min_order_amount}
+                                            • {t('Min', 'न्यूनतम', 'সর্বনিম্ন')} ₹{s.min_order_amount}
                                           </span>
                                         )}
                                       </div>
@@ -154,7 +154,7 @@ export default function CustomerStore() {
                                 setSelectedStockist(null);
                               }}
                             >
-                              ← Other Shops
+                              ← {t('Other Shops', 'अन्य दुकानें', 'অন্যান্য দোকান')}
                             </button>
                             <span style={{ fontSize: '0.8rem', color: 'var(--text-main)', fontWeight: 'bold' }}>{selectedStockist.name}</span>
                           </div>
