@@ -3,17 +3,17 @@ const db = require('../db');
 const cfg = require('../config');
 const smsHelper = require('../lib/sms');
 const whatsapp = require('../lib/whatsapp');
-const { generateId } = require('../lib/misc');
+const { generateId, latestBy } = require('../lib/misc');
 const { appendPaymentEvent, createNotification } = require('../lib/audit');
 const { getCallerStockist } = require('../lib/access');
 
 async function getCommissionConfig(stockistId = null) {
   const configs = await db.getTable('commission_config');
   if (stockistId) {
-    const storeCfg = configs.find(c => c.scope === 'STORE' && c.stockist_id === stockistId);
+    const storeCfg = latestBy(configs.filter(c => c.scope === 'STORE' && c.stockist_id === stockistId), 'created_at');
     if (storeCfg) return storeCfg;
   }
-  const globalCfg = configs.find(c => c.scope === 'GLOBAL');
+  const globalCfg = latestBy(configs.filter(c => c.scope === 'GLOBAL'), 'created_at');
   if (globalCfg) return globalCfg;
 
   console.error('[CommissionConfig] Missing config row in database! Falling back to 50/40/12 defaults.');
@@ -290,7 +290,7 @@ async function enrichOrder(o, req = null) {
       platformCommission = parseFloat(payout.platform_amount);
     } else {
       const stockistCommissionRates = await db.getTable('stockist_commission_rates');
-      const scr = stockistCommissionRates.find(r => r.stockist_id === o.stockist_id);
+      const scr = latestBy(stockistCommissionRates.filter(r => r.stockist_id === o.stockist_id), 'created_at');
       const commissionRate = scr ? parseFloat(scr.rate_percent) : 10.00;
       platformCommission = (o.subtotal * commissionRate) / 100;
     }

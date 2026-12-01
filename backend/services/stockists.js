@@ -1,6 +1,6 @@
 
 const db = require('../db');
-const { generateId } = require('../lib/misc');
+const { generateId, latestBy } = require('../lib/misc');
 
 function getCustomerVisibleProducts(stockist, products) {
   if (!stockist || !Array.isArray(products)) return [];
@@ -111,8 +111,8 @@ function getRegionDeliveryFee(regionRow) {
 // PATCH /api/stockist/profile - Stockist self-editable settings (TESTER-47)
 async function resolveStockistRate(stockistId) {
   const rates = await db.getTable('stockist_commission_rates');
-  const stkRates = rates.filter(r => r.stockist_id === stockistId);
-  return stkRates.length > 0 ? stkRates[stkRates.length - 1].rate_percent : 10.0;
+  const latest = latestBy(rates.filter(r => r.stockist_id === stockistId), 'created_at');
+  return latest ? latest.rate_percent : 10.0;
 }
 
 function publicStockist(s) {

@@ -1,5 +1,5 @@
 const db = require('../../db');
-const { generateId, sanitizeUser } = require('../../lib/misc');
+const { generateId, sanitizeUser, latestBy } = require('../../lib/misc');
 const {
   checkPhone, maskIdNumber
 } = require('../../lib/validation');
@@ -234,8 +234,8 @@ app.get('/api/admin/stockists', async (req, res) => {
     const delivered30d = stkOrders.filter(o => o.status === 'DELIVERED' && new Date(o.created_at).getTime() >= thirtyDaysAgo);
     const gmv30d = delivered30d.reduce((sum, o) => sum + (parseFloat(o.total) || parseFloat(o.subtotal) || 0), 0);
     const pendingCount = stkOrders.filter(o => ['CONFIRMING', 'PENDING', 'ACCEPTED', 'PREPARING'].includes(o.status)).length;
-    const stkRates = rates.filter(r => r.stockist_id === s.id);
-    const latestRate = stkRates.length > 0 ? stkRates[stkRates.length - 1].rate_percent : 10.0;
+    const latestRateObj = latestBy(rates.filter(r => r.stockist_id === s.id), 'created_at');
+    const latestRate = latestRateObj ? latestRateObj.rate_percent : 10.0;
     const visibility = getCustomerVisibility(s, users, products);
 
     result.push({
@@ -283,8 +283,8 @@ app.get('/api/admin/stockists/lookup-by-id', async (req, res) => {
   const delivered30d = stkOrders.filter(o => o.status === 'DELIVERED' && new Date(o.created_at).getTime() >= thirtyDaysAgo);
   const gmv30d = delivered30d.reduce((sum, o) => sum + (parseFloat(o.total) || parseFloat(o.subtotal) || 0), 0);
   const pendingCount = stkOrders.filter(o => ['CONFIRMING', 'PENDING', 'ACCEPTED', 'PREPARING'].includes(o.status)).length;
-  const stkRates = rates.filter(r => r.stockist_id === stockist.id);
-  const latestRate = stkRates.length > 0 ? stkRates[stkRates.length - 1].rate_percent : 10.0;
+  const latestRateObj = latestBy(rates.filter(r => r.stockist_id === stockist.id), 'created_at');
+  const latestRate = latestRateObj ? latestRateObj.rate_percent : 10.0;
   
   let kycStatus = user.kyc_status || (stockist.is_active !== false ? 'APPROVED' : 'DEACTIVATED');
   if (stockist.is_active === false && kycStatus === 'APPROVED') {
@@ -319,7 +319,8 @@ app.get('/api/admin/stockists/:id', async (req, res) => {
   const rawOrders2 = (await db.getTable('orders')).filter(o => o.stockist_id === id);
   const orders = await Promise.all(rawOrders2.map(o => enrichOrder(o, req)));
   const rates = (await db.getTable('stockist_commission_rates')).filter(r => r.stockist_id === id);
-  const latestRate = rates.length > 0 ? rates[rates.length - 1].rate_percent : 10.0;
+  const latestRateObj = latestBy(rates, 'created_at');
+  const latestRate = latestRateObj ? latestRateObj.rate_percent : 10.0;
 
   const deliveredOrders = orders.filter(o => o.status === 'DELIVERED');
   const totalCommissionEarned = deliveredOrders.reduce((sum, o) => sum + ((parseFloat(o.subtotal) || 0) * (latestRate / 100)), 0);
@@ -609,8 +610,8 @@ app.post('/api/admin/stockists/:id/commission-rate', async (req, res) => {
   if (!stockist) return res.status(404).json({ error: 'Stockist not found' });
   
   const rates = await db.getTable('stockist_commission_rates');
-  const stkRates = rates.filter(r => r.stockist_id === id);
-  const currentRate = stkRates.length > 0 ? stkRates[stkRates.length - 1].rate_percent : 10.0;
+  const latestRateObj = latestBy(rates.filter(r => r.stockist_id === id), 'created_at');
+  const currentRate = latestRateObj ? latestRateObj.rate_percent : 10.0;
   
   const orders = await db.getTable('orders');
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;

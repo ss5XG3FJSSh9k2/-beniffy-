@@ -1,4 +1,9 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Parse PostgreSQL NUMERIC (OID 1700) as float and INT8/BIGINT (OID 20) as int
+// instead of strings, matching pg-mem's JS number return types.
+types.setTypeParser(1700, v => (v === null ? null : parseFloat(v)));
+types.setTypeParser(20, v => (v === null ? null : parseInt(v, 10)));
 const migrations = require('./lib/migrations');
 const seedRunner = require('./lib/seed-runner');
 const fs = require('fs');
@@ -134,7 +139,7 @@ async function dedupeStockists(dbInterface) {
     let changed = false;
     const keptStockists = [];
 
-    for (const [key, group] of groups.entries()) {
+    for (const [, group] of groups.entries()) {
       if (group.length === 1) {
         keptStockists.push(group[0]);
         continue;
@@ -679,9 +684,36 @@ async function close() {
 const rowOrigins = new WeakMap(); // row object -> { table, snapshot, json }
 const SNAPSHOT = Symbol('snapshot');
 const replaceSeq = new Map(); // table -> count of full (snapshot-less) replaces
+const tableOrderCache = new Map(); // table -> deterministic ORDER BY clause
+
+async function getTableOrderClause(tableName, client = null) {
+  if (isMemMode) return '';
+  if (tableOrderCache.has(tableName)) return tableOrderCache.get(tableName);
+  let clause = '';
+  try {
+    const colRes = await query(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 AND column_name IN ('created_at', 'id')`,
+      [tableName],
+      client
+    );
+    const cols = new Set(colRes.rows.map(r => r.column_name));
+    if (cols.has('created_at') && cols.has('id')) {
+      clause = ' ORDER BY created_at ASC NULLS FIRST, id ASC';
+    } else if (cols.has('id')) {
+      clause = ' ORDER BY id ASC';
+    } else if (cols.has('created_at')) {
+      clause = ' ORDER BY created_at ASC NULLS FIRST';
+    }
+  } catch (e) {
+    clause = '';
+  }
+  tableOrderCache.set(tableName, clause);
+  return clause;
+}
 
 async function getTable(tableName, client = null) {
-  const res = await query(`SELECT * FROM ${tableName}`, [], client);
+  const orderClause = await getTableOrderClause(tableName, client);
+  const res = await query(`SELECT * FROM ${tableName}${orderClause}`, [], client);
   const rows = res.rows.map(normalizeRow);
   const snapshot = { table: tableName, ids: new Set(), deleted: new Set(), seq: replaceSeq.get(tableName) || 0 };
   for (const row of rows) {

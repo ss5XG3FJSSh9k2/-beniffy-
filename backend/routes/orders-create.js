@@ -2,7 +2,7 @@
 const db = require('../db');
 const cfg = require('../config');
 const { requireAuth } = require('../lib/authz');
-const { generateId } = require('../lib/misc');
+const { generateId, latestBy } = require('../lib/misc');
 const { createNotification, appendPaymentEvent } = require('../lib/audit');
 const {
   calculateIsShopOpen,
@@ -258,7 +258,7 @@ const handleCreateOrderRoute = async (req, res) => {
 
     if (reqModel === 'gross_v1') {
       const stockistCommissionRates = await db.getTable('stockist_commission_rates');
-      const scr = stockistCommissionRates.find(r => r.stockist_id === stockistId);
+      const scr = latestBy(stockistCommissionRates.filter(r => r.stockist_id === stockistId), 'created_at');
       const commissionRate = scr ? parseFloat(scr.rate_percent) : 10.00;
       platformCommission = (subtotal * commissionRate) / 100;
 

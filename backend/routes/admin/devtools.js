@@ -54,15 +54,11 @@ app.post('/api/admin/reset-db', async (req, res) => {
   const actingUserId = req.user?.userId || req.user?.id || null;
   const actingRole = req.user?.role || null;
   const isDevMode = process.env.NODE_ENV !== 'production' && req.headers['x-node-env'] !== 'production';
-  const isAllowReset = process.env.ALLOW_DB_RESET === 'true';
   const isAdmin = actingRole === 'ADMIN';
-  const envMod = require('../../lib/env');
-  const isTestEnv = envMod.isTestEnv();
-  const isDevLauncher = process.env.DEV_LAUNCHER === 'true';
-  const hasRealDb = Boolean(process.env.DATABASE_URL);
-  const isInMemoryTestDb = isTestEnv && !isDevLauncher && !hasRealDb;
+  const integrations = require('../../lib/integrations');
+  const resetAllowed = isDevMode && integrations.isDbResetAllowed();
 
-  if (!isAdmin || !isDevMode || !isAllowReset || !isInMemoryTestDb) {
+  if (!isAdmin || !resetAllowed) {
     let reason = '';
     if (!actingUserId) {
       reason = 'Unauthenticated caller';
@@ -70,9 +66,9 @@ app.post('/api/admin/reset-db', async (req, res) => {
       reason = `Caller role is ${actingRole}, required ADMIN`;
     } else if (!isDevMode) {
       reason = 'Server is in production mode';
-    } else if (!isAllowReset) {
+    } else if (process.env.ALLOW_DB_RESET !== 'true') {
       reason = 'ALLOW_DB_RESET is not enabled';
-    } else if (!isInMemoryTestDb) {
+    } else {
       reason = 'Not running on the in-memory test database';
     }
 

@@ -121,15 +121,28 @@ function getMissingWhatsappKeys() {
   return missing;
 }
 
+function getDbNameFromUrl(urlStr) {
+  if (!urlStr || typeof urlStr !== 'string') return '';
+  try {
+    const parsed = new URL(urlStr);
+    return decodeURIComponent((parsed.pathname || '').replace(/^\/+/, '').split('/')[0] || '');
+  } catch (e) {
+    // Fallback for non-standard connection strings
+    const noQuery = urlStr.split('?')[0];
+    const parts = noQuery.split('/');
+    return parts.length >= 4 ? parts[parts.length - 1] : '';
+  }
+}
+
 function isDbResetAllowed() {
   const isDevMode = process.env.NODE_ENV !== 'production';
   const isAllowReset = process.env.ALLOW_DB_RESET === 'true';
   const isTestEnv = envMod.isTestEnv();
   const isDevLauncher = process.env.DEV_LAUNCHER === 'true';
-  const hasRealDb = Boolean(process.env.DATABASE_URL);
-  const isInMemoryTestDb = isTestEnv && !isDevLauncher && !hasRealDb;
+  const dbUrl = process.env.DATABASE_URL;
+  const isAllowedDb = !dbUrl || getDbNameFromUrl(dbUrl).endsWith('_test');
 
-  return isDevMode && isAllowReset && isInMemoryTestDb;
+  return isDevMode && isAllowReset && isTestEnv && !isDevLauncher && isAllowedDb;
 }
 
 function getDbResetStatusText() {
@@ -184,6 +197,7 @@ module.exports = {
   getWhatsappMode,
   getMissingWhatsappKeys,
   getIntegrationsStatus,
+  getDbNameFromUrl,
   isDbResetAllowed,
   getDbResetStatusText
 };

@@ -33,11 +33,16 @@ module.exports = async function section() {
     const hashAfter = crypto.createHash('sha256').update(fs.readFileSync(tmpFile)).digest('hex');
     assert(hashAfter === hashBefore, 'scheduleSave() leaves temp dev-db file byte-identical in seed mode');
 
-    // 2. DEV_LAUNCHER=true, SEED_MODE unset, TEST_SUITE unset, NODE_ENV non-test -> true
+    // 2. DEV_LAUNCHER=true, SEED_MODE unset, TEST_SUITE unset, NODE_ENV non-test
+    //    -> true on in-memory dev, false when running against a real PostgreSQL DATABASE_URL
     delete process.env.SEED_MODE;
     delete process.env.TEST_SUITE;
     process.env.NODE_ENV = 'development';
-    assert(dbModule.canUseDevDbFile() === true, 'canUseDevDbFile() is true for normal npm run dev (mem mode, DEV_LAUNCHER=true, no seed/test env)');
+    if (process.env.DATABASE_URL) {
+      assert(dbModule.canUseDevDbFile() === false, 'canUseDevDbFile() is false when running on real PostgreSQL (DATABASE_URL set)');
+    } else {
+      assert(dbModule.canUseDevDbFile() === true, 'canUseDevDbFile() is true for normal npm run dev (mem mode, DEV_LAUNCHER=true, no seed/test env)');
+    }
 
     // 3. TEST_SUITE=true -> false
     process.env.TEST_SUITE = 'true';

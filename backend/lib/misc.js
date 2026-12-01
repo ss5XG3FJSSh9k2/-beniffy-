@@ -61,6 +61,25 @@ async function getPartnerSession(req) {
   }
 }
 
+function latestBy(rows, dateField = 'created_at') {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  let best = null;
+  let bestTime = -Infinity;
+  let bestId = '';
+  for (const r of rows) {
+    if (!r) continue;
+    let t = r[dateField] ? new Date(r[dateField]).getTime() : 0;
+    if (Number.isNaN(t)) t = 0;
+    const id = r.id !== undefined && r.id !== null ? String(r.id) : '';
+    if (!best || t > bestTime || (t === bestTime && id > bestId)) {
+      best = r;
+      bestTime = t;
+      bestId = id;
+    }
+  }
+  return best;
+}
+
 module.exports = {
   isDNDRegistered,
   sanitizeUser,
@@ -68,5 +87,6 @@ module.exports = {
   getISTDateString,
   getSetupProgressCounts,
   ALLOWED_SERVICE_TYPES,
-  getPartnerSession
+  getPartnerSession,
+  latestBy
 };

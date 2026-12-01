@@ -8,7 +8,8 @@
     "dev:seed": "node scripts/start-dev.js dev:seed",
     "backend": "node scripts/start-dev.js backend",
     "frontend": "npm run dev --prefix frontend",
-    "test": "npm test --prefix frontend"
+    "test": "npm test --prefix frontend",
+    "test:pg": "node backend/scripts/run-test-pg.js"
   },
   "dependencies": {
     "concurrently": "^8.2.2"

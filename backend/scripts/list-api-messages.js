@@ -50,7 +50,7 @@ function extractMessageCandidate(node, code) {
   return null;
 }
 
-const { EXACT_MESSAGES, PATTERN_MESSAGES, translateApiMessage } = getApiMessagesModule();
+const { EXACT_MESSAGES, translateApiMessage } = getApiMessagesModule();
 const files = TARGETS.flatMap(t => walkFiles(t));
 const missing = [];
 
