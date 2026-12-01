@@ -7,15 +7,22 @@ window.fetch = async (...args) => {
   let tokenAttached = false;
 
   if (typeof resource === 'string' && resource.includes(API_BASE)) {
+    const lang = (() => {
+      try {
+        const l = localStorage.getItem('beniffy_lang') || localStorage.getItem('fastnet_lang');
+        return (l === 'hi' || l === 'bn') ? l : 'en';
+      } catch {
+        return 'en';
+      }
+    })();
     const token = (() => { try { return localStorage.getItem('token'); } catch { return null; } })();
-    if (token) {
-      args[1] = config || {};
-      args[1].headers = {
-        ...args[1].headers,
-        'Authorization': `Bearer ${token}`
-      };
-      tokenAttached = true;
-    }
+    args[1] = config || {};
+    args[1].headers = {
+      ...args[1].headers,
+      'X-App-Lang': lang,
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    };
+    if (token) tokenAttached = true;
   }
 
   const res = await originalFetch(...args);

@@ -1,7 +1,7 @@
 export const CALC_AVG_MARGIN_PCT = 18;
 
 export const SERVICE_TYPES = [
-  { value: 'CABLE',      label: 'Cable TV',           label_hi: 'केबल टीवी',           label_bn: 'কেবিল টিভি' },
+  { value: 'CABLE',      label: 'Cable TV',           label_hi: 'केबल टीवी',           label_bn: 'কেবল টিভি' },
   { value: 'BROADBAND',  label: 'Broadband Internet', label_hi: 'ब्रॉडबैंड इंटरनेट',  label_bn: 'ব্রডব্যান্ড ইন্টারনেট' },
   { value: 'DTH',        label: 'DTH',                label_hi: 'DTH',                label_bn: 'DTH' },
   { value: 'OTT_BUNDLE', label: 'OTT Bundle',         label_hi: 'OTT बंडल',          label_bn: 'OTT বান্ডেল' }

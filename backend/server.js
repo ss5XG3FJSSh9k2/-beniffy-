@@ -87,10 +87,14 @@ app.use(express.json({
 app.set('trust proxy', parseInt(process.env.TRUST_PROXY_HOPS || '0', 10));
 
 const securityHeaders = require('./middleware/security-headers');
+const appLang = require('./middleware/app-lang');
 const apiRateLimit = require('./middleware/api-rate-limit');
 const authContext = require('./middleware/auth-context');
 const adminGate = require('./middleware/admin-gate');
 const errorHandler = require('./middleware/error-handler');
+
+// Request language detection & API message translation middleware
+app.use(appLang);
 
 // Security Headers & HTTPS Redirect Middleware (Item 20)
 app.use(securityHeaders);

@@ -219,14 +219,16 @@ async function processOrderCancellation(order, cancelledBy = 'system', { retainC
       const customer = users.find(u => u.id === order.customer_id);
       const phone = customer ? customer.phone : order.customer_phone;
       if (phone) {
+        const custLang = (customer && customer.language) || 'en';
         try {
-          await smsHelper.sendTemplateSms(phone, 'ORDER_CANCELLED', { orderId: order.id });
+          await smsHelper.sendTemplateSms(phone, 'ORDER_CANCELLED', { orderId: order.id }, { lang: custLang });
         } catch (sErr) {}
         try {
           await whatsapp.sendWhatsAppUpdate({
             phone,
             templateKey: 'ORDER_CANCELLED',
             params: { orderId: order.id },
+            lang: custLang,
             user: customer
           });
         } catch (waErr) {
@@ -605,16 +607,18 @@ async function _sendOrderConfirmedSms(order) {
     const total = order.total_amount || order.subtotal || 0;
     const _etaTime = order.pickup_slot || 'scheduled time';
 
+    const custLang = (customer && customer.language) || 'en';
     await smsHelper.sendTemplateSms(phone, 'ORDER_PLACED', {
       orderId: order.id,
       shopName: stockistName,
       amount: total
-    });
+    }, { lang: custLang });
     try {
       await whatsapp.sendWhatsAppUpdate({
         phone,
         templateKey: 'ORDER_PLACED',
         params: { orderId: order.id, shopName: stockistName, amount: total },
+        lang: custLang,
         user: customer
       });
     } catch (waErr) {
@@ -643,16 +647,18 @@ async function _sendOrderReadySms(order) {
     const stockistName = stockist ? stockist.name : 'Stockist';
     const pickupPin = order.pickup_pin || '----';
 
+    const custLang = (customer && customer.language) || 'en';
     await smsHelper.sendTemplateSms(phone, 'READY_FOR_PICKUP', {
       orderId: order.id,
       shopName: stockistName,
       pin: pickupPin
-    });
+    }, { lang: custLang });
     try {
       await whatsapp.sendWhatsAppUpdate({
         phone,
         templateKey: 'READY_FOR_PICKUP',
         params: { orderId: order.id, shopName: stockistName, pin: pickupPin },
+        lang: custLang,
         user: customer
       });
     } catch (waErr) {

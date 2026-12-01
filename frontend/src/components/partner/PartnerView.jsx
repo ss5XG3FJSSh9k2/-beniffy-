@@ -6,6 +6,7 @@ import { ModalLayer } from '../../components/ModalLayer';
 import { PanelErrorBoundary } from '../../components/PanelErrorBoundary';
 import { UnsavedChangesBar } from '../../components/UnsavedChangesBar';
 import { getServiceTypeLabel } from '../../lib/services';
+import { formatNotificationTitle, formatNotificationBody } from '../../lib/notification-text';
 import { useApp } from '../../context/AppContext';
 import PartnerAuthForm from './PartnerAuthForm';
 import PartnerDashboard from './PartnerDashboard';
@@ -81,9 +82,9 @@ export default function PartnerView() {
                       onClick={() => handleNotificationClick(n)}
                       style={{ padding: '0.4rem', borderBottom: '1px dashed var(--border-color)', cursor: 'pointer', background: n.is_read ? 'transparent' : 'var(--primary-glow)' }}
                     >
-                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>{n.title} {!n.is_read && <span style={{ color: 'var(--danger-text)' }}>●</span>}</div>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>{formatNotificationTitle(n.title, t)} {!n.is_read && <span style={{ color: 'var(--danger-text)' }}>●</span>}</div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        {n.body}
+                        {formatNotificationBody(n.body, t)}
                         {(n.customer_phone || n.phone) && (
                           <div style={{ marginTop: '0.25rem' }}>
                             <a href={`tel:${n.customer_phone || n.phone}`} className="btn btn-secondary" style={{ fontSize: '0.6rem', padding: '0.15rem 0.4rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }} onClick={e => e.stopPropagation()}>

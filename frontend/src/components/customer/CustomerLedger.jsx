@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldAlert, TrendingUp } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { formatLedgerDescription } from '../../lib/ledger-text';
 
 export default function CustomerLedger() {
   const {
@@ -51,7 +52,7 @@ export default function CustomerLedger() {
                         {customerLedger.filter(l => !(l.type === 'EARN_HELD' && l.billing_sync_status === 'RELEASED')).map(l => (
                           <div key={l.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.45rem 0', borderBottom: '1px dashed var(--border-color)', fontSize: '0.7rem' }}>
                             <div>
-                              <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{l.description}</div>
+                              <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>{formatLedgerDescription(l.description, t)}</div>
                               <div style={{ color: 'var(--text-muted)', fontSize: '0.6rem' }}>{new Date(l.created_at).toLocaleDateString()}</div>
                             </div>
                             <div style={{ fontWeight: 'bold', color: ledgerAmountColor(l), fontSize: '0.8rem', textAlign: 'right' }}>

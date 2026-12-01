@@ -178,14 +178,16 @@ const handleOrderStatusUpdate = async (req, res) => {
         const stockists = await db.getTable('stockists');
         const stockist = stockists.find(s => s.id === order.stockist_id);
         const stockistName = stockist ? stockist.name : 'Stockist';
+        const custLang = (customer && customer.language) || 'en';
         try {
-          await smsHelper.sendTemplateSms(phone, 'OUT_FOR_DELIVERY', { orderId: order.id, shopName: stockistName });
+          await smsHelper.sendTemplateSms(phone, 'OUT_FOR_DELIVERY', { orderId: order.id, shopName: stockistName }, { lang: custLang });
         } catch (sErr) {}
         try {
           await whatsapp.sendWhatsAppUpdate({
             phone,
             templateKey: 'OUT_FOR_DELIVERY',
             params: { orderId: order.id, shopName: stockistName },
+            lang: custLang,
             user: customer
           });
         } catch (waErr) {
@@ -204,14 +206,16 @@ const handleOrderStatusUpdate = async (req, res) => {
       const phone = customer ? customer.phone : order.customer_phone;
       if (phone) {
         const pts = order.points_credited || 0;
+        const custLang = (customer && customer.language) || 'en';
         try {
-          await smsHelper.sendTemplateSms(phone, 'ORDER_DELIVERED', { orderId: order.id, points: pts });
+          await smsHelper.sendTemplateSms(phone, 'ORDER_DELIVERED', { orderId: order.id, points: pts }, { lang: custLang });
         } catch (sErr) {}
         try {
           await whatsapp.sendWhatsAppUpdate({
             phone,
             templateKey: 'ORDER_DELIVERED',
             params: { orderId: order.id, points: pts },
+            lang: custLang,
             user: customer
           });
         } catch (waErr) {

@@ -91,8 +91,7 @@ async function run() {
       if (Array.isArray(regs)) regs.forEach(r => addName(r.name));
     }
     if (ledgRes.ok) {
-      const hist = await ledgRes.json();
-      if (Array.isArray(hist)) hist.forEach(h => addName(h.description));
+      await ledgRes.json();
     }
     if (rewRes.ok) {
       const rew = await rewRes.json();
@@ -137,6 +136,13 @@ async function run() {
 
         const tabSlug = tabNames[i] || `tab${i}`;
         await page.screenshot({ path: path.join(screenshotsDir, `customer_i18n_${lang}_${tabSlug}.png`) });
+
+        if (lang === 'bn' && tabSlug === 'points') {
+          const bodyText = await page.locator('.phone-mockup').innerText();
+          if (!bodyText.includes('নতুন অ্যাকাউন্টের বোনাস পয়েন্ট') && !bodyText.includes('অর্ডার #SEED-DELIV থেকে অর্জিত পয়েন্ট')) {
+            failures.push('[bn/points] Expected Bengali ledger description not found in Points History');
+          }
+        }
 
         const visibleTexts = await page.evaluate(() => {
           const root = document.querySelector('.phone-mockup');

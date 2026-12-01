@@ -1682,6 +1682,13 @@ export default function App() {
       localStorage.setItem('beniffy_lang', val);
       localStorage.removeItem('fastnet_lang');
     } catch {}
+    if (currentUser && currentUser.id && ['en', 'hi', 'bn'].includes(val)) {
+      fetch(`${API_BASE}/users/${currentUser.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: val })
+      }).catch(() => {});
+    }
   };
   const t = (en, hi, bn) => lang === 'hi' ? hi : lang === 'bn' ? bn : en;
 

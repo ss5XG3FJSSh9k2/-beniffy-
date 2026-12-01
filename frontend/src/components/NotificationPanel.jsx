@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bell, X, CheckCheck } from 'lucide-react';
+import { formatNotification } from '../lib/notification-text';
 
 export const NotificationPanel = ({
   show,
@@ -14,32 +15,7 @@ export const NotificationPanel = ({
 
   const unreadCount = (notifications || []).filter(n => !n.read_at).length;
 
-  const getTranslatedContent = (notif) => {
-    let title = notif.title;
-    let body = notif.body;
-    if (notif.type === 'new_order') {
-      title = t('New order', 'नया ऑर्डर', 'নতুন অর্ডার');
-      if (notif.body === 'Cancelled by customer') {
-        body = t('Cancelled by customer', 'ग्राहक द्वारा रद्द किया गया', 'গ্রাহক দ্বারা বাতিল');
-      }
-    } else if (notif.type === 'order_cancelled') {
-      title = t('Order cancelled', 'ऑर्डर रद्द', 'অর্ডার বাতিল');
-      if (notif.body === 'Cancelled by customer') {
-        body = t('Cancelled by customer', 'ग्राहक द्वारा रद्द किया गया', 'গ্রাহক দ্বারা বাতিল');
-      }
-    } else if (notif.type === 'bill_approved') {
-      title = t('Bill approved', 'बिल स्वीकृत', 'বিল অনুমোদিত');
-    } else if (notif.type === 'bill_rejected') {
-      title = t('Bill rejected', 'बिल अस्वीकृत', 'বিল প্রত্যাখ্যাত');
-    } else if (notif.type === 'product_out_of_stock') {
-      title = t('Product out of stock', 'उत्पाद स्टॉक समाप्त', 'পণ্য স্টক শেষ');
-    } else if (notif.type === 'payout_paid') {
-      title = t('Payout marked paid', 'भुगतान चिह्नित', 'পেমেন্ট পরিশোধিত');
-    } else if (notif.type === 'kyc_approved') {
-      title = t('KYC approved', 'केवाईसी स्वीकृत', 'কেওয়াইসি অনুমোদিত');
-    }
-    return { title, body };
-  };
+  const getTranslatedContent = (notif) => formatNotification(notif, t);
 
   return (
     <div

@@ -25,8 +25,8 @@ app.patch('/api/users/:id', requireAuth, async (req, res) => {
   if (!isAdmin && req.user.userId !== id) {
     return res.status(403).json({ error: 'Forbidden' });
   }
-  const allowedFields = ['name', 'email', 'address', 'phone', 'sms_marketing', 'email_marketing'];
-  const adminAllowedFields = ['name', 'email', 'address', 'region_id', 'is_active', 'sms_marketing', 'email_marketing'];
+  const allowedFields = ['name', 'email', 'address', 'phone', 'sms_marketing', 'email_marketing', 'language'];
+  const adminAllowedFields = ['name', 'email', 'address', 'region_id', 'is_active', 'sms_marketing', 'email_marketing', 'language'];
   const protectedFields = ['kyc_status', 'points', 'is_active', 'role', 'id'];
 
   if (!isAdmin) {
@@ -66,6 +66,10 @@ app.patch('/api/users/:id', requireAuth, async (req, res) => {
       }
     }
   });
+
+  if (patch.language !== undefined && patch.language !== null && !['en', 'hi', 'bn'].includes(patch.language)) {
+    return res.status(400).json({ error: 'Invalid language' });
+  }
 
   if (patch.region_id !== undefined) {
     const regions = await db.getTable('regions');

@@ -95,7 +95,7 @@ const handleSendOtpRoute = async (req, res) => {
   }
 
   const code = issueOtp('login:' + identifier);
-  const lang = req.body && req.body.lang ? req.body.lang : 'en';
+  const lang = (req.body && req.body.lang) || (user && user.language) || req.lang || 'en';
   const sendViaEmail = isEmail || (req.body && req.body.channel === 'email');
 
   if (sendViaEmail) {
