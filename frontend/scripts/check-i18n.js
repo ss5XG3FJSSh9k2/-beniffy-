@@ -135,6 +135,8 @@ const HARDCODED_SCOPES = [
   'src/components/customer',
   'src/components/auth',
   'src/components/layout',
+  'src/components/marketing',
+  'src/components/stockist',
   'src/components/AlternativeShops.jsx',
   'src/components/AppSplash.jsx',
   'src/components/BeniffyWordmark.jsx',

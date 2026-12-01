@@ -229,8 +229,7 @@ export default function CustomerView() {
                         <ArrowLeft size={16} />
                       </button>
                       <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--on-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', fontWeight: 'bold', fontSize: '0.75rem' }}>
-                        {/* i18n-ignore: Brand initials avatar */}
-                        FN
+                        B
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>{t('Beniffy Updates', 'Beniffy अपडेट्स', 'Beniffy আপডেট')}</span>

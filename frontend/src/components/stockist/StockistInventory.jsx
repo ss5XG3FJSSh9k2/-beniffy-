@@ -52,7 +52,7 @@ export default function StockistInventory() {
                       </div>
                       
                       <div className="input-group" style={{ margin: 0 }}>
-                        <label className="input-label" style={{ fontSize: '0.65rem' }}>Select Wholesaler (পাইকারি বিক্রেতা)</label>
+                        <label className="input-label" style={{ fontSize: '0.65rem' }}>{t('Select Wholesaler', 'थोक विक्रेता चुनें', 'পাইকারি বিক্রেতা নির্বাচন করুন')}</label>
                         <select className="text-input" 
                           value={selectedRestockVendorId} 
                           onChange={e => setSelectedRestockVendorId(e.target.value)}

@@ -133,12 +133,12 @@ export default function StockistAnalytics() {
                           </div>
 
                           <div className="glass-card" style={{ padding: '0.75rem' }}>
-                            <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fulfillment Status</span>
+                            <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('Fulfillment Status', 'पूर्ति स्थिति', 'ডেলিভারি ও পিকআপ অবস্থা')}</span>
                             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', alignItems: 'center' }}>
                               <div style={{ flex: 1 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', marginBottom: '0.15rem' }}>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem' }}><CheckCircle2 size={10} style={{ color: 'var(--accent)' }} /> Fulfilled: <strong>{stockistAnalytics.total_fulfilled}</strong></span>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem' }}><AlertCircle size={10} style={{ color: 'var(--danger-text)' }} /> Cancelled: <strong>{stockistAnalytics.total_cancelled}</strong></span>
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem' }}><CheckCircle2 size={10} style={{ color: 'var(--accent)' }} /> {t('Fulfilled:', 'पूर्ण:', 'সম্পন্ন:')} <strong>{stockistAnalytics.total_fulfilled}</strong></span>
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem' }}><AlertCircle size={10} style={{ color: 'var(--danger-text)' }} /> {t('Cancelled:', 'रद्द:', 'বাতিল:')} <strong>{stockistAnalytics.total_cancelled}</strong></span>
                                 </div>
                                 <div style={{ height: '6px', background: 'var(--surface-overlay)', borderRadius: '3px', overflow: 'hidden', display: 'flex' }}>
                                   {stockistAnalytics.total_fulfilled + stockistAnalytics.total_cancelled > 0 ? (
@@ -155,22 +155,22 @@ export default function StockistAnalytics() {
                           </div>
 
                           <div className="glass-card" style={{ padding: '0.75rem' }}>
-                            <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Top Selling Products</span>
+                            <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('Top Selling Products', 'सबसे ज़्यादा बिकने वाले उत्पाद', 'সবচেয়ে বেশি বিক্রি হওয়া পণ্য')}</span>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginTop: '0.5rem' }}>
                               {stockistAnalytics.top_products.map((p, idx) => (
                                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', paddingBottom: '0.2rem', borderBottom: '1px solid var(--border-color)' }}>
                                   <span style={{ color: 'var(--text-main)' }}>{idx + 1}. {p.name}</span>
-                                  <span style={{ color: 'var(--accent)', fontWeight: 'bold' }}>{p.qty} sold</span>
+                                  <span style={{ color: 'var(--accent)', fontWeight: 'bold' }}>{p.qty} {t('sold', 'बिका', 'বিক্রি')}</span>
                                 </div>
                               ))}
                               {stockistAnalytics.top_products.length === 0 && (
-                                <p style={{ color: 'var(--text-muted)', fontSize: '0.65rem', textAlign: 'center' }}>No products sold yet.</p>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.65rem', textAlign: 'center' }}>{t('No products sold yet.', 'अभी कोई उत्पाद नहीं बिका है।', 'এখনো কোনো পণ্য বিক্রি হয়নি।')}</p>
                               )}
                             </div>
                           </div>
                         </>
                       ) : (
-                        <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', textAlign: 'center' }}>Loading analytics...</p>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', textAlign: 'center' }}>{t('Loading analytics...', 'विश्लेषण लोड हो रहा है...', 'হিসাব লোড হচ্ছে...')}</p>
                       )}
                     </div>
                   )}
@@ -295,9 +295,9 @@ export default function StockistAnalytics() {
                         </div>
 
                         <div className="input-group">
-                          <label className="input-label">Product Image</label>
+                          <label className="input-label">{t('Product Image', 'उत्पाद की फोटो', 'পণ্যের ছবি')}</label>
                           <p style={{ fontSize: '0.65rem', margin: '0 0 0.35rem 0' }}>
-                            Square image works best. At least 400×400 pixels. JPG, PNG or WebP. Maximum 5 MB.
+                            {t('Square image works best. At least 400×400 pixels. JPG, PNG or WebP. Maximum 5 MB.', 'चौकोर फोटो सबसे अच्छी दिखती है। कम से कम 400×400 पिक्सल। JPG, PNG या WebP। अधिकतम 5 MB।', 'চৌকো ছবি সবচেয়ে ভালো হয়। অন্তত ৪০০×৪০০ পিক্সেল। JPG, PNG বা WebP। সর্বোচ্চ ৫ MB।')}
                           </p>
                           <input 
                             type="file" 
@@ -308,11 +308,11 @@ export default function StockistAnalytics() {
                               if (!file) { setNewProdImageFile(null); setNewProdImagePreview(null); return; }
                               if (file.size > 5 * 1024 * 1024) {
                                 const sizeMb = (file.size / (1024 * 1024)).toFixed(1).replace('.0', '');
-                                showToast(`That image is ${sizeMb} MB. Please use one under 5 MB.`, 'error');
+                                showToast(t(`That image is ${sizeMb} MB. Please use one under 5 MB.`, `यह फोटो ${sizeMb} MB की है। कृपया 5 MB से कम की फोटो डालें।`, `এই ছবিটি ${sizeMb} MB-এর। দয়া করে ৫ MB-এর কম ছবি দিন।`), 'error');
                                 return;
                               }
                               if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                                showToast('Please use a JPG, PNG or WebP image.', 'error');
+                                showToast(t('Please use a JPG, PNG or WebP image.', 'कृपया JPG, PNG या WebP फोटो चुनें।', 'দয়া করে JPG, PNG বা WebP ছবি ব্যবহার করুন।'), 'error');
                                 return;
                               }
                               // read dimensions first for the sane floor
@@ -322,9 +322,9 @@ export default function StockistAnalytics() {
                                 im.onerror = () => { res(null); URL.revokeObjectURL(u); };
                                 im.src = u;
                               });
-                              if (!dims) { showToast('Please use a JPG, PNG or WebP image.', 'error'); return; }
+                              if (!dims) { showToast(t('Please use a JPG, PNG or WebP image.', 'कृपया JPG, PNG या WebP फोटो चुनें।', 'দয়া করে JPG, PNG বা WebP ছবি ব্যবহার করুন।'), 'error'); return; }
                               if (dims.w < 200 || dims.h < 200) {
-                                showToast(`That image is ${dims.w}×${dims.h}. Please use one at least 200×200.`, 'error');
+                                showToast(t(`That image is ${dims.w}×${dims.h}. Please use one at least 200×200.`, `यह फोटो ${dims.w}×${dims.h} है। कृपया कम से कम 200×200 की फोटो चुनें।`, `এই ছবিটি ${dims.w}×${dims.h}। দয়া করে অন্তত ২০০×২০০ মাপের ছবি দিন।`), 'error');
                                 return;
                               }
                               try {
@@ -334,15 +334,15 @@ export default function StockistAnalytics() {
                                 setNewProdImageFile(processed);
                                 setNewProdImagePreview(previewUrl);
                               } catch {
-                                showToast('Could not process that image. Try another.', 'error');
+                                showToast(t('Could not process that image. Try another.', 'यह फोटो प्रोसेस नहीं हो सकी। कोई दूसरी फोटो आज़माएं।', 'এই ছবিটি প্রসেস করা যায়নি। অন্য ছবি দিন।'), 'error');
                               }
                             }}
                           />
                           {newProdImagePreview && (
                             <div style={{ marginTop: '0.5rem', textAlign: 'center' }}>
-                              <img src={newProdImagePreview} alt="Preview" style={{ width: '90px', height: '90px', objectFit: 'cover', objectPosition: 'center', borderRadius: '8px', border: '1px solid var(--border-color)' }} />
+                              <img src={newProdImagePreview} alt={t('Preview', 'पूर्वावलोकन', 'প্রিভিউ')} style={{ width: '90px', height: '90px', objectFit: 'cover', objectPosition: 'center', borderRadius: '8px', border: '1px solid var(--border-color)' }} />
                               <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                                This is how it will appear. Use a square image if anything important is cut off.
+                                {t('This is how it will appear. Use a square image if anything important is cut off.', 'यह ऐसे दिखेगी। अगर कोई ज़रूरी हिस्सा कट रहा हो तो चौकोर फोटो डालें।', 'এটি এমন দেখাবে। জরুরি অংশ কেটে গেলে চৌকো ছবি দিন।')}
                               </p>
                             </div>
                           )}
@@ -359,7 +359,7 @@ export default function StockistAnalytics() {
                             onChange={e => {
                               const file = e.target.files[0];
                               if (file && file.size > 8 * 1024 * 1024) {
-                                showToast('Bill photo exceeds 8 MB limit', 'error');
+                                showToast(t('Bill photo exceeds 8 MB limit', 'बिल फोटो 8 MB से बड़ी है', 'বিলের ছবি ৮ MB-এর বেশি'), 'error');
                                 return;
                               }
                               setNewProdBillFile(file || null);
@@ -368,11 +368,15 @@ export default function StockistAnalytics() {
                           {newProdBillFile && (
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                               <Check size={14} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
-                              <span>Selected: {newProdBillFile.name} ({(newProdBillFile.size / 1024).toFixed(1)} KB)</span>
+                              <span>{t('Selected:', 'चुना गया:', 'নির্বাচিত:')} {newProdBillFile.name} ({(newProdBillFile.size / 1024).toFixed(1)} {t('KB', 'KB', 'KB')})</span>
                             </div>
                           )}
                           <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', margin: '0.35rem 0 0 0' }}>
-                            Upload a photo of the wholesaler's bill or invoice showing you paid the cost price for this stock. This helps us verify prices are honest. Bills are only visible to Beniffy admin.
+                            {t(
+                              'Upload a photo of the wholesaler\'s bill or invoice showing you paid the cost price for this stock. This helps us verify prices are honest. Bills are only visible to Beniffy admin.',
+                              'थोक विक्रेता के बिल या रसीद की फोटो डालें जिसमें इस सामान की खरीद कीमत दिखे। इससे सही कीमत की जांच होती है। बिल केवल Beniffy एडमिन को दिखता है।',
+                              'পাইকারি বিক্রেতার বিল বা রসিদের ছবি দিন যাতে এই স্টকের ক্রয়মূল্য দেখা যায়। এতে দাম সঠিক আছে কিনা যাচাই করা যায়। বিল শুধু Beniffy অ্যাডমিন দেখতে পাবেন।'
+                            )}
                           </p>
                         </div>
                         
@@ -434,9 +438,9 @@ export default function StockistAnalytics() {
                         </div>
 
                         <div className="input-group">
-                          <label className="input-label">Product Image</label>
+                          <label className="input-label">{t('Product Image', 'उत्पाद की फोटो', 'পণ্যের ছবি')}</label>
                           <p style={{ fontSize: '0.65rem', margin: '0 0 0.35rem 0' }}>
-                            Square image works best. At least 400×400 pixels. JPG, PNG or WebP. Maximum 5 MB.
+                            {t('Square image works best. At least 400×400 pixels. JPG, PNG or WebP. Maximum 5 MB.', 'चौकोर फोटो सबसे अच्छी दिखती है। कम से कम 400×400 पिक्सल। JPG, PNG या WebP। अधिकतम 5 MB।', 'চৌকো ছবি সবচেয়ে ভালো হয়। অন্তত ৪০০×৪০০ পিক্সেল। JPG, PNG বা WebP। সর্বোচ্চ ৫ MB।')}
                           </p>
                           <input 
                             type="file" 
@@ -451,11 +455,11 @@ export default function StockistAnalytics() {
                               }
                               if (file.size > 5 * 1024 * 1024) {
                                 const sizeMb = (file.size / (1024 * 1024)).toFixed(1).replace('.0', '');
-                                showToast(`That image is ${sizeMb} MB. Please use one under 5 MB.`, 'error');
+                                showToast(t(`That image is ${sizeMb} MB. Please use one under 5 MB.`, `यह फोटो ${sizeMb} MB की है। कृपया 5 MB से कम की फोटो डालें।`, `এই ছবিটি ${sizeMb} MB-এর। দয়া করে ৫ MB-এর কম ছবি দিন।`), 'error');
                                 return;
                               }
                               if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                                showToast('Please use a JPG, PNG or WebP image.', 'error');
+                                showToast(t('Please use a JPG, PNG or WebP image.', 'कृपया JPG, PNG या WebP फोटो चुनें।', 'দয়া করে JPG, PNG বা WebP ছবি ব্যবহার করুন।'), 'error');
                                 return;
                               }
                               // read dimensions first for the sane floor
@@ -465,9 +469,9 @@ export default function StockistAnalytics() {
                                 im.onerror = () => { res(null); URL.revokeObjectURL(u); };
                                 im.src = u;
                               });
-                              if (!dims) { showToast('Please use a JPG, PNG or WebP image.', 'error'); return; }
+                              if (!dims) { showToast(t('Please use a JPG, PNG or WebP image.', 'कृपया JPG, PNG या WebP फोटो चुनें।', 'দয়া করে JPG, PNG বা WebP ছবি ব্যবহার করুন।'), 'error'); return; }
                               if (dims.w < 200 || dims.h < 200) {
-                                showToast(`That image is ${dims.w}×${dims.h}. Please use one at least 200×200.`, 'error');
+                                showToast(t(`That image is ${dims.w}×${dims.h}. Please use one at least 200×200.`, `यह फोटो ${dims.w}×${dims.h} है। कृपया कम से कम 200×200 की फोटो चुनें।`, `এই ছবিটি ${dims.w}×${dims.h}। দয়া করে অন্তত ২০০×২০০ মাপের ছবি দিন।`), 'error');
                                 return;
                               }
                               try {
@@ -477,15 +481,15 @@ export default function StockistAnalytics() {
                                 setEditProdImageFile(processed);
                                 setEditProdImagePreview(previewUrl);
                               } catch {
-                                showToast('Could not process that image. Try another.', 'error');
+                                showToast(t('Could not process that image. Try another.', 'यह फोटो प्रोसेस नहीं हो सकी। कोई दूसरी फोटो आज़माएं।', 'এই ছবিটি প্রসেস করা যায়নি। অন্য ছবি দিন।'), 'error');
                               }
                             }}
                           />
                           {editProdImagePreview && (
                             <div style={{ marginTop: '0.5rem', textAlign: 'center' }}>
-                              <img src={editProdImagePreview} alt="Preview" style={{ width: '90px', height: '90px', objectFit: 'cover', objectPosition: 'center', borderRadius: '8px', border: '1px solid var(--border-color)' }} />
+                              <img src={editProdImagePreview} alt={t('Preview', 'पूर्वावलोकन', 'প্রিভিউ')} style={{ width: '90px', height: '90px', objectFit: 'cover', objectPosition: 'center', borderRadius: '8px', border: '1px solid var(--border-color)' }} />
                               <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                                This is how it will appear. Use a square image if anything important is cut off.
+                                {t('This is how it will appear. Use a square image if anything important is cut off.', 'यह ऐसे दिखेगी। अगर कोई ज़रूरी हिस्सा कट रहा हो तो चौकोर फोटो डालें।', 'এটি এমন দেখাবে। জরুরি অংশ কেটে গেলে চৌকো ছবি দিন।')}
                               </p>
                             </div>
                           )}
@@ -508,7 +512,7 @@ export default function StockistAnalytics() {
                             onChange={e => {
                               const file = e.target.files[0];
                               if (file && file.size > 8 * 1024 * 1024) {
-                                showToast('Bill photo exceeds 8 MB limit', 'error');
+                                showToast(t('Bill photo exceeds 8 MB limit', 'बिल फोटो 8 MB से बड़ी है', 'বিলের ছবি ৮ MB-এর বেশি'), 'error');
                                 return;
                               }
                               setEditProdBillFile(file || null);
@@ -517,12 +521,12 @@ export default function StockistAnalytics() {
                           {editProdBillFile && (
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                               <Check size={14} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
-                              <span>Selected: {editProdBillFile.name} ({(editProdBillFile.size / 1024).toFixed(1)} KB)</span>
+                              <span>{t('Selected:', 'चुना गया:', 'নির্বাচিত:')} {editProdBillFile.name} ({(editProdBillFile.size / 1024).toFixed(1)} {t('KB', 'KB', 'KB')})</span>
                             </div>
                           )}
                           {!priceChanged && !editProdBillFile && (
                             <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                              Optional. Only required if you change the price.
+                              {t('Optional. Only required if you change the price.', 'वैकल्पिक। कीमत बदलने पर ही ज़रूरी है।', 'ঐচ্ছিক। শুধু দাম বদলালে প্রয়োজন হবে।')}
                             </div>
                           )}
                         </div>
@@ -539,7 +543,7 @@ export default function StockistAnalytics() {
                             setShowBillHistoryModal(true);
                           }}
                         >
-                          View bill history for this SKU
+                          {t('View bill history for this SKU', 'इस SKU का बिल इतिहास देखें', 'এই SKU-এর বিল ইতিহাস দেখুন')}
                         </button>
                         
                         <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>

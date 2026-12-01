@@ -33,17 +33,30 @@ class RootErrorBoundary extends React.Component {
   }
   render() {
     if (this.state.hasError) {
+      const CRASH_TITLE = ['Something went wrong', 'कुछ गलत हो गया', 'কিছু ভুল হয়েছে'].join(' · ');
+      const CRASH_DESC = [
+        'A critical error occurred while rendering the application.',
+        'ऐप लोड करने में एक गंभीर त्रुटि हुई।',
+        'অ্যাপটি লোড করতে একটি গুরুতর ত্রুটি হয়েছে।'
+      ].join(' · ');
+      const CRASH_DETAILS = ['Show details', 'विवरण देखें', 'বিস্তারিত দেখুন'].join(' · ');
+      const CRASH_RELOAD = ['Reload', 'पुनः लोड करें', 'আবার লোড করুন'].join(' · ');
+      const CRASH_RESET = [
+        'Reset session and reload',
+        'सत्र रीसेट करें और पुनः लोड करें',
+        'সেশন রিসেট করে আবার লোড করুন'
+      ].join(' · ');
       return (
         <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'sans-serif' }}>
           <div className="glass-card" style={{ maxWidth: '600px', margin: '2rem auto', padding: '2rem', borderRadius: '12px', textAlign: 'left' }}>
-            {/* i18n-ignore: RootErrorBoundary crash fallback outside AppContext */}
-            <h2 style={{ color: 'var(--danger)', marginBottom: '1rem' }}>Something went wrong</h2>
-            {/* i18n-ignore: RootErrorBoundary crash fallback outside AppContext */}
-            <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>A critical error occurred while rendering the application.</p>
+            {/* i18n-ignore: trilingual static text outside AppContext */}
+            <h2 style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{CRASH_TITLE}</h2>
+            {/* i18n-ignore: trilingual static text outside AppContext */}
+            <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>{CRASH_DESC}</p>
             
             <details style={{ marginBottom: '2rem', padding: '1rem', backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
-              {/* i18n-ignore: RootErrorBoundary crash fallback outside AppContext */}
-              <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 'bold' }}>Show details</summary>
+              {/* i18n-ignore: trilingual static text outside AppContext */}
+              <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 'bold' }}>{CRASH_DETAILS}</summary>
               <div style={{ marginTop: '1rem', fontSize: '0.85rem', color: '#ff8888', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>
                 <p><strong>{this.state.errorMsg}</strong></p>
                 {this.state.stackLines.map((line, i) => (
@@ -58,8 +71,8 @@ class RootErrorBoundary extends React.Component {
                 sessionStorage.removeItem('fastnet_last_crash');
                 window.location.reload();
               }} style={{ padding: '0.75rem' }}>
-                {/* i18n-ignore: RootErrorBoundary crash fallback outside AppContext */}
-                Reload
+                {/* i18n-ignore: trilingual static text outside AppContext */}
+                {CRASH_RELOAD}
               </button>
               <button className="btn btn-secondary" onClick={() => {
                 localStorage.removeItem('currentUser');
@@ -72,8 +85,8 @@ class RootErrorBoundary extends React.Component {
                 sessionStorage.removeItem('fastnet_last_crash');
                 window.location.reload();
               }} style={{ padding: '0.75rem' }}>
-                {/* i18n-ignore: RootErrorBoundary crash fallback outside AppContext */}
-                Reset session and reload
+                {/* i18n-ignore: trilingual static text outside AppContext */}
+                {CRASH_RESET}
               </button>
             </div>
           </div>

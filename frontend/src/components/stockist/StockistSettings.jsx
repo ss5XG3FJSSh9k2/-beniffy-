@@ -191,6 +191,7 @@ export default function StockistSettings() {
                           <input 
                             id="settings-field-payout_upi_id"
                             type="text" 
+                            // i18n-ignore: Sample UPI ID format placeholder
                             placeholder="name@bank" 
                             maxLength={50} 
                             className={`text-input ${settingsErrors.payout_upi_id ? 'input-error' : ''}`} 
@@ -232,6 +233,7 @@ export default function StockistSettings() {
                           <input 
                             id="settings-field-payout_ifsc"
                             type="text" 
+                            // i18n-ignore: Sample IFSC code format placeholder
                             placeholder="ABCD0123456" 
                             maxLength={11} 
                             className={`text-input ${settingsErrors.payout_ifsc ? 'input-error' : ''}`} 
@@ -288,6 +290,7 @@ export default function StockistSettings() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('Language','भाषा','ভাষা')}</span>
                           <select className="text-input" style={{ fontSize: '0.75rem', padding: '0.2rem 0.4rem', width: 'auto' }} value={lang} onChange={e => setLang(e.target.value)}>
+                            {/* i18n-ignore: Native language name in language switcher */}
                             <option value="en">English</option>
                             <option value="hi">हिंदी</option>
                             <option value="bn">বাংলা</option>
@@ -397,6 +400,7 @@ export default function StockistSettings() {
                         {devToolsEnabled && showDevSettings && (
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', borderTop: '1px dashed var(--border-color)', paddingTop: '0.5rem' }}>
                             <div>
+                              {/* i18n-ignore: Dev-only network signal toggle */}
                               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Test Network Signal</span>
                             </div>
                             <button type="button" onClick={toggleOfflineMode} className={`shop-toggle ${offlineMode ? 'is-closed' : 'is-open'}`}>
@@ -416,7 +420,7 @@ export default function StockistSettings() {
                         {savingSettings ? t('Saving...', 'सहेजा जा रहा है...', 'সংরক্ষণ করা হচ্ছে...') : t('Save Settings', 'सेटिंग्स सहेजें', 'সেটিংস সংরক্ষণ করুন')}
                       </button>
 
-                      <button className="btn btn-danger" style={{ width: '100%', marginTop: '0.5rem', fontSize: '0.8rem', minHeight: '36px', height: '36px' }} onClick={handleLogout}>Log Out</button>
+                      <button className="btn btn-danger" style={{ width: '100%', marginTop: '0.5rem', fontSize: '0.8rem', minHeight: '36px', height: '36px' }} onClick={handleLogout}>{t('Log Out', 'लॉग आउट', 'লগ আউট')}</button>
                     </div>
                   )}
     </>

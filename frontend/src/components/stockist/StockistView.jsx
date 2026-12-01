@@ -59,7 +59,7 @@ export default function StockistView() {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', width: '100%' }}>
         <div className="perspective-banner">
-          <span><Store size={14} style={{ display: 'inline', marginRight: '0.25rem', verticalAlign: 'middle' }} /> SHOPKEEPER VIEW (দোকানদার মোড): {isLoggedOut ? "Not logged in (লগইন করা নেই)" : `${stockistProfile?.name || currentUser.name} (${activeRegionName})`}</span>
+          <span><Store size={14} style={{ display: 'inline', marginRight: '0.25rem', verticalAlign: 'middle' }} /> {t('SHOPKEEPER VIEW', 'दुकानदार मोड', 'দোকানদার মোড')}: {isLoggedOut ? t('Not logged in', 'लॉग इन नहीं है', 'লগইন করা নেই') : `${stockistProfile?.name || currentUser.name} (${activeRegionName})`}</span>
         </div>
 
         <div className="phone-mockup" ref={setPhoneEl} data-theme={resolve(themes.stockist)}>
@@ -70,14 +70,14 @@ export default function StockistView() {
             ) : !stockistProfile ? (
               <div style={{ padding: '2rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', justify: 'center', height: '100%', gap: '1rem' }}>
                 <ShieldAlert size={48} style={{ color: 'var(--warning-text)', alignSelf: 'center' }} />
-                <h3>KYC Pending / Approved Profile Missing</h3>
+                <h3>{t('KYC Pending / Approved Profile Missing', 'KYC लंबित / स्वीकृत प्रोफ़ाइल नहीं मिली', 'KYC বাকি / অনুমোদিত প্রোফাইল নেই')}</h3>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                  Your KYC is either pending approval from the Super Admin, or your stockist profile has not been initialized.
+                  {t('Your KYC is either pending approval from the Super Admin, or your stockist profile has not been initialized.', 'आपका KYC सुपर एडमिन की स्वीकृति के लिए लंबित है, या आपकी दुकान प्रोफ़ाइल अभी शुरू नहीं हुई है।', 'আপনার KYC সুপার অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে, অথবা আপনার দোকানের প্রোফাইল এখনও তৈরি হয়নি।')}
                 </p>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', background: 'var(--bg-surface)', padding: '0.5rem', borderRadius: '4px' }}>
-                  Go to the **Admin Dashboard** tab to approve pending KYC and assign a Vendor first.
+                  {t('Go to the Admin Dashboard tab to approve pending KYC and assign a Vendor first.', 'लंबित KYC स्वीकृत करने और विक्रेता जोड़ने के लिए पहले एडमिन डैशबोर्ड टैब पर जाएं।', 'বাকি থাকা KYC অনুমোদন করতে ও ভেন্ডার যোগ করতে আগে অ্যাডমিন ড্যাশবোর্ড ট্যাবে যান।')}
                 </p>
-                <button className="btn btn-secondary" onClick={handleLogout}>Log Out</button>
+                <button className="btn btn-secondary" onClick={handleLogout}>{t('Log Out', 'लॉग आउट', 'লগ আউট')}</button>
               </div>
             ) : (
               <>

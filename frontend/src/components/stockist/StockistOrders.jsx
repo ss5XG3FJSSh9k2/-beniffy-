@@ -41,6 +41,7 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.65rem' }}>
                           <Languages size={12} style={{ color: 'var(--text-muted)' }} />
                           <select className="text-input" style={{ fontSize: '0.65rem', width: 'auto' }} value={lang} onChange={e => setLang(e.target.value)}>
+                            {/* i18n-ignore: Native language name in language switcher */}
                             <option value="en">English</option>
                             <option value="hi">हिंदी</option>
                             <option value="bn">বাংলা</option>
@@ -66,8 +67,8 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                         >
                           <AlertTriangle size={16} />
                           <span style={{ fontWeight: 600 }}>
-                            {rejectedBillCount} {plural(rejectedBillCount, 'product', 'products')} not selling. Bill rejected. 
-                            <span style={{ textDecoration: 'underline', marginLeft: '0.25rem', fontWeight: 'normal' }}>Tap to fix.</span>
+                            {rejectedBillCount} {t(plural(rejectedBillCount, 'product', 'products'), 'उत्पाद', 'টি পণ্য')} {t('not selling. Bill rejected.', 'बिक्री पर नहीं। बिल अस्वीकृत।', 'বিক্রি বন্ধ। বিল বাতিল হয়েছে।')} 
+                            <span style={{ textDecoration: 'underline', marginLeft: '0.25rem', fontWeight: 'normal' }}>{t('Tap to fix.', 'ठीक करने के लिए टैप करें।', 'ঠিক করতে ট্যাপ করুন।')}</span>
                           </span>
                         </div>
                       )}
@@ -198,16 +199,16 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                               {/* Order Header / New Badge */}
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontWeight: 'bold', fontSize: '0.75rem', color: 'var(--text-main)' }}>
-                                  Order #{o.id.substring(2).toUpperCase()}
+                                  {t('Order #', 'ऑर्डर #', 'অর্ডার #')}{o.id.substring(2).toUpperCase()}
                                 </span>
                                 <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
                                   {isNew && (
                                     <span className="badge badge-primary" style={{ fontSize: '0.55rem', background: 'var(--primary)', color: 'var(--on-primary)', padding: '0.15rem 0.35rem', animation: 'pulse 1s infinite', fontWeight: 'bold' }}>
-                                      NEW
+                                      {t('NEW', 'नया', 'নতুন')}
                                     </span>
                                   )}
                                   <span className={`badge ${o.status === 'DELIVERED' ? 'badge-success' : o.status === 'CANCELLED' ? 'badge-danger' : o.status === 'PENDING' ? 'badge-primary' : 'badge-warning'}`} style={{ fontSize: '0.6rem' }}>
-                                    {o.status === 'PENDING' ? '⏳ RECEIVED' : formatOrderStatusDisplay(o.status, o.fulfillment_type)}
+                                    {o.status === 'PENDING' ? t('RECEIVED', 'प्राप्त हुआ', 'পাওয়া গেছে') : formatOrderStatusDisplay(o.status, o.fulfillment_type)}
                                   </span>
                                   {/* Pickup slot badge */}
                                   {o.pickup_slot && (
@@ -251,7 +252,7 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                               {/* Split Payout Breakdown */}
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '0.5rem', background: 'var(--primary-glow)', borderRadius: '6px', border: '1px dashed var(--border-color)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                                  <span>Split Settlements (প্রাপ্য কমিশন ভাগ):</span>
+                                  <span>{t('Split Settlements:', 'कमीशन विभाजन:', 'প্রাপ্য কমিশন ভাগ:')}</span>
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 'bold' }}>
                                   <span style={{ color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -369,7 +370,7 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                           );
                         })}
                         {stockistOrders.filter(o => ['PENDING', 'RECEIVED', 'READY'].includes(o.status)).length === 0 && (
-                          <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', textAlign: 'center' }}>No orders in queue.</p>
+                          <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', textAlign: 'center' }}>{t('No orders in queue.', 'कतार में कोई ऑर्डर नहीं है।', 'সারিতে কোনো অর্ডার নেই।')}</p>
                         )}
                       </div>
 
@@ -386,7 +387,7 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                               .map(o => (
                                 <div key={o.id} id={`order-${o.id}`} data-order-id={o.id} style={{ padding: '0.6rem', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                                    <span style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>Order #{o.id.substring(2).toUpperCase()}</span>
+                                    <span style={{ fontWeight: 'bold', fontSize: '0.75rem' }}>{t('Order #', 'ऑर्डर #', 'অর্ডার #')}{o.id.substring(2).toUpperCase()}</span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                                       {o.status === 'DELIVERED' && !o.stockist_reviewed && (
                                         <span className="badge" style={{ background: 'rgba(245,158,11,0.15)', color: 'var(--warning-text)', fontSize: '0.6rem' }}>
@@ -394,15 +395,15 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                                         </span>
                                       )}
                                       {o.status === 'DELIVERED' ? (
-                                        <span className="badge badge-success" style={{ fontSize: '0.6rem' }}>DELIVERED</span>
+                                        <span className="badge badge-success" style={{ fontSize: '0.6rem' }}>{t('DELIVERED', 'डिलीवर हुआ', 'ডেলিভারি হয়েছে')}</span>
                                       ) : (
-                                        <span className="badge badge-danger" style={{ fontSize: '0.6rem' }}>CANCELLED</span>
+                                        <span className="badge badge-danger" style={{ fontSize: '0.6rem' }}>{t('CANCELLED', 'रद्द', 'বাতিল')}</span>
                                       )}
                                     </div>
                                   </div>
                                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                                    <div>{o.customer_name || 'Customer'} • {o.items ? o.items.length : 0} {t(plural(o.items ? o.items.length : 0, 'item', 'items'), 'आइटम', 'আইটেম')}</div>
-                                    <div style={{ color: 'var(--text-main)', marginTop: '0.1rem' }}>Total: ₹{parseFloat(o.total_price || 0).toFixed(2)}</div>
+                                    <div>{o.customer_name || t('Customer', 'ग्राहक', 'ক্রেতা')} • {o.items ? o.items.length : 0} {t(plural(o.items ? o.items.length : 0, 'item', 'items'), 'आइटम', 'আইটেম')}</div>
+                                    <div style={{ color: 'var(--text-main)', marginTop: '0.1rem' }}>{t('Total:', 'कुल:', 'মোট:')} ₹{parseFloat(o.total_price || 0).toFixed(2)}</div>
                                     {o.status === 'CANCELLED' && o.cancelled_by && (
                                       <div style={{ marginTop: '0.2rem', color: 'var(--danger-text)' }}>
                                         {t('Cancelled by', 'द्वारा रद्द', 'বাতিল করেছেন')} {o.cancelled_by}
@@ -427,7 +428,7 @@ export default function StockistOrders({ renderOrderProgressBar, rejectedBillCou
                               ))}
                             {stockistOrders.filter(o => o.status === 'DELIVERED' || (o.status === 'CANCELLED' && o.cancelled_from_status !== 'CONFIRMING')).length === 0 && (
                               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.5rem 0' }}>
-                                No history
+                                {t('No history', 'कोई इतिहास नहीं', 'কোনো ইতিহাস নেই')}
                               </div>
                             )}
                           </div>
