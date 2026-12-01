@@ -136,6 +136,7 @@ const HARDCODED_SCOPES = [
   'src/components/auth',
   'src/components/layout',
   'src/components/marketing',
+  'src/components/partner',
   'src/components/stockist',
   'src/components/AlternativeShops.jsx',
   'src/components/AppSplash.jsx',

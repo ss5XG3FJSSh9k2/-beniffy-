@@ -42,17 +42,18 @@ export default function PartnerProfile() {
                       )}
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Contact Email</label>
+                      <label className="input-label">{t('Contact Email', 'संपर्क ईमेल', 'যোগাযোগের ইমেল')}</label>
                       <input type="email" className="text-input" value={pProfContactEmail} onChange={e => setPProfContactEmail(e.target.value)} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Operating Address</label>
+                      <label className="input-label">{t('Operating Address', 'कार्य पता', 'কাজের ঠিকানা')}</label>
                       <input type="text" className="text-input" value={pProfAddress} onChange={e => setPProfAddress(e.target.value)} />
                     </div>
 
                     <h5 style={{ margin: '1rem 0 0.5rem 0', fontSize: '0.85rem' }}>{t('Payout Details', 'पेआउट विवरण', 'পেআউট বিবরণ')}</h5>
                     <div className="input-group">
                       <label className="input-label">{t('UPI ID', 'यूपीआई आईडी', 'ইউপিআই আইডি')}</label>
+                      {/* i18n-ignore: Sample UPI ID format placeholder */}
                       <input type="text" className="text-input" placeholder="name@bank" maxLength={50} value={pProfPayoutUpiId} onChange={e => setPProfPayoutUpiId(e.target.value.toLowerCase().replace(/[^a-z0-9.\-_@]/g, ''))} />
                     </div>
                     <div className="input-group">
@@ -69,7 +70,7 @@ export default function PartnerProfile() {
                     </div>
 
                     <button className="btn btn-primary" onClick={handleSavePartnerProfile}>
-                      Save Profile Changes
+                      {t('Save Profile Changes', 'प्रोफ़ाइल बदलाव सहेजें', 'প্রোফাইল পরিবর্তন সংরক্ষণ করুন')}
                     </button>
                   </div>
 
@@ -77,15 +78,15 @@ export default function PartnerProfile() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', background: 'var(--surface-overlay)', padding: '0.75rem', borderRadius: '6px', border: '1px dashed var(--border-color)', textAlign: 'center' }}>
                     <div>
                       <div style={{ fontSize: '1rem', fontWeight: 'bold' }}>{pProfCounts?.bound_customers || 0}</div>
-                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Bound Customers</div>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{t('Bound Customers', 'जुड़े ग्राहक', 'যুক্ত গ্রাহক')}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: '1rem', fontWeight: 'bold' }}>{pProfCounts?.redemptions_all_time || 0}</div>
-                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>All-Time Redemptions</div>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{t('All-Time Redemptions', 'कुल रिडेम्पशन', 'মোট রিডেম্পশন')}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--warning-text)' }}>{pProfCounts?.disputes_open || 0}</div>
-                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Open Disputes</div>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{t('Open Disputes', 'खुले विवाद', 'খোলা বিরোধ')}</div>
                     </div>
                   </div>
 
@@ -93,26 +94,26 @@ export default function PartnerProfile() {
                   <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
                     {!showChangePasswordForm ? (
                       <button className="btn btn-secondary" style={{ fontSize: '0.75rem' }} onClick={() => setShowChangePasswordForm(true)}>
-                        Change Password
+                        {t('Change Password', 'पासवर्ड बदलें', 'পাসওয়ার্ড পরিবর্তন করুন')}
                       </button>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', background: 'var(--surface-overlay)', padding: '0.75rem', borderRadius: '6px' }}>
-                        <h5 style={{ margin: 0 }}>Change Password</h5>
+                        <h5 style={{ margin: 0 }}>{t('Change Password', 'पासवर्ड बदलें', 'পাসওয়ার্ড পরিবর্তন করুন')}</h5>
                         <div className="input-group">
-                          <label className="input-label">Current Password</label>
+                          <label className="input-label">{t('Current Password', 'मौजूदा पासवर्ड', 'বর্তমান পাসওয়ার্ড')}</label>
                           <input type="password" className="text-input" value={pProfCurrentPass} onChange={e => setPProfCurrentPass(e.target.value)} />
                         </div>
                         <div className="input-group">
-                          <label className="input-label">New Password</label>
+                          <label className="input-label">{t('New Password', 'नया पासवर्ड', 'নতুন পাসওয়ার্ড')}</label>
                           <input type="password" className="text-input" value={pProfNewPass} onChange={e => setPProfNewPass(e.target.value)} />
                         </div>
                         <div className="input-group">
-                          <label className="input-label">Confirm New Password</label>
+                          <label className="input-label">{t('Confirm New Password', 'नए पासवर्ड की पुष्टि करें', 'নতুন পাসওয়ার্ড নিশ্চিত করুন')}</label>
                           <input type="password" className="text-input" value={pProfConfirmNewPass} onChange={e => setPProfConfirmNewPass(e.target.value)} />
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                          <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleChangePartnerPassword}>Set Password</button>
-                          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowChangePasswordForm(false)}>Cancel</button>
+                          <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleChangePartnerPassword}>{t('Set Password', 'पासवर्ड सेट करें', 'পাসওয়ার্ড সেট করুন')}</button>
+                          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowChangePasswordForm(false)}>{t('Cancel', 'रद्द करें', 'বাতিল করুন')}</button>
                         </div>
                       </div>
                     )}

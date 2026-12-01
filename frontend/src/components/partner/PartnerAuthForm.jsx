@@ -15,16 +15,16 @@ export default function PartnerAuthForm() {
     if (partnerResetToken) {
       return (
         <div style={{ padding: '1.5rem 1.25rem' }}>
-          <h3>Set New Password</h3>
+          <h3>{t('Set New Password', 'नया पासवर्ड सेट करें', 'নতুন পাসওয়ার্ড সেট করুন')}</h3>
           <div className="input-group" style={{ marginTop: '1rem' }}>
-            <label className="input-label">New Password</label>
+            <label className="input-label">{t('New Password', 'नया पासवर्ड', 'নতুন পাসওয়ার্ড')}</label>
             <input type="password" className="text-input" value={partnerNewPasswordLanding} onChange={e => setPartnerNewPasswordLanding(e.target.value)} />
           </div>
           <div className="input-group" style={{ marginTop: '0.75rem' }}>
-            <label className="input-label">Confirm New Password</label>
+            <label className="input-label">{t('Confirm New Password', 'नए पासवर्ड की पुष्टि करें', 'নতুন পাসওয়ার্ড নিশ্চিত করুন')}</label>
             <input type="password" className="text-input" value={partnerConfirmPasswordLanding} onChange={e => setPartnerConfirmPasswordLanding(e.target.value)} />
           </div>
-          <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} onClick={handlePartnerResetPasswordLanding}>Set New Password</button>
+          <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} onClick={handlePartnerResetPasswordLanding}>{t('Set New Password', 'नया पासवर्ड सेट करें', 'নতুন পাসওয়ার্ড সেট করুন')}</button>
         </div>
       );
     }
@@ -80,7 +80,7 @@ export default function PartnerAuthForm() {
             <div className="input-group">
               <label className="input-label">{t('Phone Number (10 digits)', 'फ़ोन नंबर (10 अंक)', 'ফোন নম্বর (১০ সংখ্যা)')} *</label>
               <PhoneInput 
-                placeholder="10-digit mobile number" 
+                placeholder={t('10-digit mobile number', '10 अंकों का मोबाइल नंबर', '১০ সংখ্যার মোবাইল নম্বর')} 
                 className="text-input" 
                 value={partnerPhone} 
                 onChange={(e) => setPartnerPhone(e.target.value)} 
@@ -90,6 +90,7 @@ export default function PartnerAuthForm() {
               <label className="input-label">{t('Email Address (Optional)', 'ईमेल पता (वैकल्पिक)', 'ইমেল ঠিকানা (ঐচ্ছিক)')}</label>
               <input 
                 type="email" 
+                // i18n-ignore: Email format placeholder
                 placeholder="partner@example.com" 
                 className="text-input" 
                 value={partnerEmail}
@@ -147,26 +148,27 @@ export default function PartnerAuthForm() {
       <div style={{ padding: '1.5rem 1.25rem', position: 'relative' }}>
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <BeniffyWordmark size={40} role="PARTNER" />
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '1rem' }}>Partner Login</h2>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '1rem' }}>{t('Partner Login', 'पार्टनर लॉगिन', 'পার্টনার লগইন')}</h2>
         </div>
 
         {partnerLoginTab === 'password' ? (
           <>
             <div className="input-group">
-              <label className="input-label">Partner Email</label>
+              <label className="input-label">{t('Partner Email', 'पार्टनर ईमेल', 'পার্টনার ইমেল')}</label>
+              {/* i18n-ignore: Email format placeholder */}
               <input type="email" placeholder="partner@example.com" className="text-input" value={partnerLoginEmail} onChange={e => setPartnerLoginEmail(e.target.value)} />
             </div>
             <div className="input-group" style={{ marginTop: '0.75rem' }}>
-              <label className="input-label">Password</label>
+              <label className="input-label">{t('Password', 'पासवर्ड', 'পাসওয়ার্ড')}</label>
               <input type="password" placeholder="••••••••" className="text-input" value={partnerLoginPassword} onChange={e => setPartnerLoginPassword(e.target.value)} />
             </div>
             <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} onClick={handlePartnerEmailLogin}>
-              Log in
+              {t('Log in', 'लॉग इन करें', 'লগ ইন করুন')}
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
               <button style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setShowPartnerForgotForm(!showPartnerForgotForm)}>
-                Forgot password?
+                {t('Forgot password?', 'पासवर्ड भूल गए?', 'পাসওয়ার্ড ভুলে গেছেন?')}
               </button>
               <button style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setPartnerLoginTab('otp')}>
                 {t("Back to phone login", "फ़ोन लॉगिन पर वापस जाएं", "ফোন লগইনে ফিরে যান")}
@@ -175,10 +177,10 @@ export default function PartnerAuthForm() {
 
             {showPartnerForgotForm && (
               <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--surface-overlay)', borderRadius: '6px', border: '1px dashed var(--border-color)' }}>
-                <label className="input-label" style={{ fontSize: '0.75rem' }}>Registered Email</label>
-                <input type="email" placeholder="Enter email for reset link" className="text-input" style={{ fontSize: '0.75rem', margin: '0.35rem 0' }} value={partnerForgotEmail} onChange={e => setPartnerForgotEmail(e.target.value)} />
+                <label className="input-label" style={{ fontSize: '0.75rem' }}>{t('Registered Email', 'पंजीकृत ईमेल', 'নিবন্ধিত ইমেল')}</label>
+                <input type="email" placeholder={t('Enter email for reset link', 'रीसेट लिंक के लिए ईमेल दर्ज करें', 'রিসেট লিঙ্কের জন্য ইমেল লিখুন')} className="text-input" style={{ fontSize: '0.75rem', margin: '0.35rem 0' }} value={partnerForgotEmail} onChange={e => setPartnerForgotEmail(e.target.value)} />
                 <button className="btn btn-secondary" style={{ width: '100%', fontSize: '0.75rem' }} onClick={handlePartnerForgotPassword}>
-                  Send reset link
+                  {t('Send reset link', 'रीसेट लिंक भेजें', 'রিসেট লিঙ্ক পাঠান')}
                 </button>
               </div>
             )}
@@ -188,11 +190,11 @@ export default function PartnerAuthForm() {
             {!partnerOtpSent ? (
               <>
                 <div className="input-group">
-                  <label className="input-label">Registered Phone Number</label>
-                  <PhoneInput placeholder="10-digit mobile number" className="text-input" value={partnerLoginPhone} onChange={e => setPartnerLoginPhone(e.target.value)} />
+                  <label className="input-label">{t('Registered Phone Number', 'पंजीकृत फ़ोन नंबर', 'নিবন্ধিত ফোন নম্বর')}</label>
+                  <PhoneInput placeholder={t('10-digit mobile number', '10 अंकों का मोबाइल नंबर', '১০ সংখ্যার মোবাইল নম্বর')} className="text-input" value={partnerLoginPhone} onChange={e => setPartnerLoginPhone(e.target.value)} />
                 </div>
                 <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} onClick={handlePartnerSendOtp}>
-                  Send One-Time Password
+                  {t('Send One-Time Password', 'OTP भेजें', 'OTP পাঠান')}
                 </button>
                 <div style={{ textAlign: 'center', marginTop: '1rem' }}>
                   <button 
@@ -206,14 +208,14 @@ export default function PartnerAuthForm() {
             ) : (
               <>
                 <div className="input-group">
-                  <label className="input-label">{demoOtpMode ? 'Enter OTP (Demo: 123456)' : 'Enter OTP'}</label>
+                  <label className="input-label">{demoOtpMode ? t('Enter OTP (Demo: 123456)', 'OTP दर्ज करें (डेमो: 123456)', 'OTP লিখুন (ডেমো: 123456)') : t('Enter OTP', 'OTP दर्ज करें', 'OTP লিখুন')}</label>
                   <OtpInput length={6} placeholder={t('Enter 6-digit OTP', '6-अंकीय OTP दर्ज करें', '৬ অঙ্কের OTP লিখুন')} className="text-input otp-input" value={partnerLoginOtp} onChange={e => setPartnerLoginOtp(e.target.value)} />
                 </div>
                 <button className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} onClick={handlePartnerVerifyOtp}>
-                  Verify
+                  {t('Verify', 'सत्यापित करें', 'যাচাই করুন')}
                 </button>
                 <button className="btn btn-secondary" style={{ width: '100%', marginTop: '0.5rem', fontSize: '0.75rem' }} onClick={() => setPartnerOtpSent(false)}>
-                  Back
+                  {t('Back', 'पीछे', 'পেছনে')}
                 </button>
               </>
             )}
@@ -241,6 +243,7 @@ export default function PartnerAuthForm() {
                         <label className="input-label">{t('Email address', 'ईमेल पता', 'ইমেল ঠিকানা')}</label>
                         <input 
                           type="email" 
+                          // i18n-ignore: Email format placeholder
                           placeholder="partner@example.com" 
                           className="text-input" 
                           value={setupEmail} 
@@ -292,8 +295,11 @@ export default function PartnerAuthForm() {
 
         {isDevMode && (
           <div style={{ marginTop: '1rem', background: 'var(--surface-overlay)', padding: '0.75rem', borderRadius: '6px', fontSize: '0.7rem', border: '1px dashed var(--border-color)', color: 'var(--text-muted)' }}>
+            {/* i18n-ignore: Dev-only demo partner list */}
             <strong>Demo Partner Accounts:</strong>
+            {/* i18n-ignore: Dev-only demo partner list */}
             <div style={{ marginTop: '0.25rem' }}>• 9876500000 (Adhya Cable: Phone + OTP)</div>
+            {/* i18n-ignore: Dev-only demo partner list */}
             <div>• 9876500001 (Jio Broadband: Phone + OTP)</div>
           </div>
         )}
