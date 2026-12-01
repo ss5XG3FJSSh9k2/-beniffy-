@@ -132,10 +132,15 @@ function walk(node, relFile) {
 }
 
 const HARDCODED_SCOPES = [
+  'src/App.jsx',
   'src/components/customer',
   'src/components/auth',
+  'src/components/dbinspector',
   'src/components/layout',
   'src/components/marketing',
+  'src/components/modals/customer',
+  'src/components/modals/shared',
+  'src/components/modals/stockist',
   'src/components/partner',
   'src/components/stockist',
   'src/components/AlternativeShops.jsx',
@@ -176,6 +181,17 @@ function getIgnoreReason(srcLines, lineNum) {
   return reason.length > 0 ? reason : null;
 }
 
+function getFileIgnoreReason(srcLines) {
+  for (let i = 0; i < Math.min(5, srcLines.length); i++) {
+    const m = (srcLines[i] || '').match(/(?:\/\/|\/\*)\s*i18n-ignore-file:\s*(.+?)(?:\*\/\s*\}?)?$/);
+    if (m) {
+      const reason = m[1].trim();
+      if (reason.length > 0) return reason;
+    }
+  }
+  return null;
+}
+
 const srcFiles = walkFrontendSrc(srcDir);
 const hardcodedViolations = [];
 const ignoredEntries = [];
@@ -195,6 +211,11 @@ for (const file of srcFiles) {
   walk(ast, relFile);
 
   if (isInHardcodedScope(relFromFrontend)) {
+    const fileIgnoreReason = getFileIgnoreReason(srcLines);
+    if (fileIgnoreReason) {
+      ignoredEntries.push({ file: relFile, line: 1, kind: 'file', text: '<entire file>', reason: fileIgnoreReason });
+      continue;
+    }
     const visitHardcoded = (n, inT) => {
       if (!n || typeof n.type !== 'string') return;
       if (n.type === 'CallExpression' && n.callee && n.callee.name === 't') inT = true;

@@ -22,11 +22,10 @@ const ALLOWLIST_PATTERNS = [
   /^beniffy$/i,
   /^b$/i,
   /^english$/i,
-  /^(OTP|KYC|GST|UPI|COD|ID|PIN|IFSC|PAN|SKU|OK|N\/A|ISP|GB|Mbps|IST|AM|PM|FAQ|SMS|URL|QR|ON|OFF|KB|MB)$/i,
+  /^(OTP|KYC|GST|UPI|COD|ID|PIN|IFSC|PAN|SKU|OK|N\/A|ISP|GB|Mbps|IST|AM|PM|FAQ|SMS|URL|QR|ON|OFF|KB|MB|DTH)$/i,
   /^(kg|g|ml|l|pcs|pc|pack|pkt|ltr|km)$/i,
   /^(amit sen|radha roy|madan shaw|madan grocers|soumik banerjee|banerjee corner store|prabhat sarkar|adhya cable|kolkata south|garia|bishnupur|kolkata wholesale mart|fastnet|airtel|jio|bsnl|alliance)/i,
   /^(garia urban|bishnupur rural)$/i,
-  /^(broadband|broadband internet|cable tv|cable|ott bundle)$/i,
   /^(mon|tue|wed|thu|fri|sat|sun)$/i,
   /^[A-Z0-9_-]{2,}$/, // codes / IDs / order codes
   /^[\d\s₹.,:/+%()\-–—•·×]+$/, // pure numbers, prices, punctuation

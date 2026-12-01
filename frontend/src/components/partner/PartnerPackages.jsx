@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 
 export default function PartnerPackages() {
   const {
-    handleTogglePackageActive, openAddPackageModal, openEditPackageModal, partnerAppTab, partnerPackagesList, t
+    handleTogglePackageActive, lang, openAddPackageModal, openEditPackageModal, partnerAppTab, partnerPackagesList, t
   } = useApp();
   return (
     <>
@@ -34,7 +34,7 @@ export default function PartnerPackages() {
                       {partnerPackagesList.map(pkg => (
                         <tr key={pkg.id} style={{ borderBottom: '1px dashed var(--border-color)' }}>
                           <td style={{ padding: '0.4rem', fontWeight: 'bold' }}>{pkg.name}</td>
-                          <td style={{ padding: '0.4rem' }}><span className="badge badge-secondary">{getServiceTypeLabel(pkg.service_type)}</span></td>
+                          <td style={{ padding: '0.4rem' }}><span className="badge badge-secondary">{getServiceTypeLabel(pkg.service_type, lang)}</span></td>
                           <td style={{ padding: '0.4rem' }}>{pkg.duration_days ? `${pkg.duration_days} ${t('days','दिन','দিন')}` : t('One-time','एक बार','একবার')}</td>
                           <td style={{ padding: '0.4rem' }}>₹{pkg.face_value_rupees}</td>
                           <td style={{ padding: '0.4rem' }}>{pkg.point_cost} {plural(pkg.point_cost, 'pt', 'pts')}</td>

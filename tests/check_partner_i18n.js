@@ -23,10 +23,9 @@ const ALLOWLIST_PATTERNS = [
   /^partner$/i,
   /^b$/i,
   /^english$/i,
-  /^(OTP|KYC|GST|UPI|COD|ID|PIN|IFSC|PAN|SKU|OK|N\/A|ISP|GB|Mbps|IST|AM|PM|FAQ|SMS|URL|QR|ON|OFF|KB|MB|OTT)$/i,
+  /^(OTP|KYC|GST|UPI|COD|ID|PIN|IFSC|PAN|SKU|OK|N\/A|ISP|GB|Mbps|IST|AM|PM|FAQ|SMS|URL|QR|ON|OFF|KB|MB|OTT|DTH)$/i,
   /^(kg|g|ml|l|pcs|pc|pack|pkt|ltr|km|pts)$/i,
   /^(amit sen|radha roy|madan shaw|madan grocers|soumik banerjee|banerjee corner store|prabhat sarkar|adhya cable|jio broadband|kolkata south|garia|bishnupur|kolkata wholesale mart|fastnet|airtel|jio|bsnl|alliance)/i,
-  /^(broadband|broadband internet|cable tv|cable|ott bundle)$/i,
   /^(₹250 Cable Basic Monthly|Basic cable package|₹500 Cable Premium Monthly|Premium cable package|₹500 Broadband Basic Monthly|Basic broadband package)$/i,
   /^[A-Z0-9_-]{2,}$/, // codes / IDs / GSTIN
   /^[a-z0-9]+(-[a-z0-9]+)+$/, // region/slug codes e.g. kolkata-garia

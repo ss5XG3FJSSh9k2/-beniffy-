@@ -1,3 +1,4 @@
+// i18n-ignore-file: dev-only DB inspector
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 

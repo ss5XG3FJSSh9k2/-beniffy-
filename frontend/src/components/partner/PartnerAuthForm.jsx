@@ -5,12 +5,12 @@ import { ModalLayer } from '../../components/ModalLayer';
 import { OtpInput } from '../../components/OtpInput';
 import { PanelErrorBoundary } from '../../components/PanelErrorBoundary';
 import { PhoneInput } from '../../components/PhoneInput';
-import { SERVICE_TYPES } from '../../lib/services';
+import { SERVICE_TYPES, getServiceTypeLabel } from '../../lib/services';
 import { useApp } from '../../context/AppContext';
 
 export default function PartnerAuthForm() {
   const {
-    demoOtpMode, handlePartnerEmailLogin, handlePartnerForgotPassword, handlePartnerResetPasswordLanding, handlePartnerSendOtp, handlePartnerSetupComplete, handlePartnerSubmit, handlePartnerVerifyOtp, isDevMode, partnerConfirmPasswordLanding, partnerContactName, partnerEmail, partnerForgotEmail, partnerLoginEmail, partnerLoginOtp, partnerLoginPassword, partnerLoginPhone, partnerLoginTab, partnerName, partnerNewPasswordLanding, partnerOtpSent, partnerPhone, partnerRegionId, partnerResetToken, partnerServiceTypes, regions, setPartnerConfirmPasswordLanding, setPartnerContactName, setPartnerEmail, setPartnerForgotEmail, setPartnerLoginEmail, setPartnerLoginOtp, setPartnerLoginPassword, setPartnerLoginPhone, setPartnerLoginTab, setPartnerName, setPartnerNewPasswordLanding, setPartnerOtpSent, setPartnerPhone, setPartnerRegionId, setPartnerServiceTypes, setSetupConfirmPassword, setSetupEmail, setSetupPassword, setSetupStep, setShowPartnerApply, setShowPartnerForgotForm, setupConfirmPassword, setupEmail, setupPassword, setupStep, showFirstTimeSetupFlow, showPartnerApply, showPartnerForgotForm, t
+    demoOtpMode, handlePartnerEmailLogin, handlePartnerForgotPassword, handlePartnerResetPasswordLanding, handlePartnerSendOtp, handlePartnerSetupComplete, handlePartnerSubmit, handlePartnerVerifyOtp, isDevMode, lang, partnerConfirmPasswordLanding, partnerContactName, partnerEmail, partnerForgotEmail, partnerLoginEmail, partnerLoginOtp, partnerLoginPassword, partnerLoginPhone, partnerLoginTab, partnerName, partnerNewPasswordLanding, partnerOtpSent, partnerPhone, partnerRegionId, partnerResetToken, partnerServiceTypes, regions, setPartnerConfirmPasswordLanding, setPartnerContactName, setPartnerEmail, setPartnerForgotEmail, setPartnerLoginEmail, setPartnerLoginOtp, setPartnerLoginPassword, setPartnerLoginPhone, setPartnerLoginTab, setPartnerName, setPartnerNewPasswordLanding, setPartnerOtpSent, setPartnerPhone, setPartnerRegionId, setPartnerServiceTypes, setSetupConfirmPassword, setSetupEmail, setSetupPassword, setSetupStep, setShowPartnerApply, setShowPartnerForgotForm, setupConfirmPassword, setupEmail, setupPassword, setupStep, showFirstTimeSetupFlow, showPartnerApply, showPartnerForgotForm, t
   } = useApp();
     if (partnerResetToken) {
       return (
@@ -116,7 +116,7 @@ export default function PartnerAuthForm() {
                         }
                       }}
                     />
-                    {st.label}
+                    {getServiceTypeLabel(st.value, lang)}
                   </label>
                 ))}
               </div>

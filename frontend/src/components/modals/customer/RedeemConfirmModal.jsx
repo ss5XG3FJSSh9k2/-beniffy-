@@ -13,13 +13,13 @@ export default function RedeemConfirmModal() {
         <div className="modal-overlay">
           <div className="modal-content glass-card" style={{ maxWidth: '400px' }}>
             <PanelErrorBoundary t={t}>
-            <h3>Confirm Points Redemption</h3>
+            <h3>{t('Confirm Points Redemption', 'पॉइंट्स रिडेम्पशन की पुष्टि करें', 'পয়েন্ট রিডেম্পশন নিশ্চিত করুন')}</h3>
             <p style={{ margin: '1rem 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Are you sure you want to redeem {redeemAmount} {plural(redeemAmount, 'point', 'points')} for broadband bill discount?
+              {t('Are you sure you want to redeem', 'क्या आप वाकई रिडीम करना चाहते हैं', 'আপনি কি নিশ্চিত যে আপনি রিডিম করতে চান')} {redeemAmount} {t(plural(redeemAmount, 'point', 'points'), 'अंक', 'পয়েন্ট')} {t('for broadband bill discount?', 'ब्रॉडबैंड बिल छूट के लिए?', 'ব্রডব্যান্ড বিল ছাড়ের জন্য?')}
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-              <button className="btn btn-secondary" onClick={() => setShowRedeemConfirmModal(false)}>Cancel</button>
-              <button className="btn btn-accent" onClick={executeRedeemPoints}>Yes, Redeem</button>
+              <button className="btn btn-secondary" onClick={() => setShowRedeemConfirmModal(false)}>{t('Cancel', 'रद्द करें', 'বাতিল করুন')}</button>
+              <button className="btn btn-accent" onClick={executeRedeemPoints}>{t('Yes, Redeem', 'हाँ, रिडीम करें', 'হ্যাঁ, রিডিম করুন')}</button>
             </div>
             </PanelErrorBoundary>
           </div>

@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 
 export default function PartnerRegions() {
   const {
-    groupedPartnerRegions, handleDeactivateRegion, handleDeleteRegion, handleReactivateRegion, partnerAppTab, partnerData, regionCardOpenState, setNewRegionServiceTypes, setShowAddRegionModal, t, toggleRegionCard
+    groupedPartnerRegions, handleDeactivateRegion, handleDeleteRegion, handleReactivateRegion, lang, partnerAppTab, partnerData, regionCardOpenState, setNewRegionServiceTypes, setShowAddRegionModal, t, toggleRegionCard
   } = useApp();
   return (
     <>
@@ -40,7 +40,7 @@ export default function PartnerRegions() {
                               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                                 {group.services.map(s => (
                                   <span key={s.id} className={`badge ${s.is_active ? 'badge-success' : ''}`} style={s.is_active ? {} : { background: 'var(--surface-overlay)', color: 'var(--text-muted)' }}>
-                                    {getServiceTypeLabel(s.service_type)}
+                                    {getServiceTypeLabel(s.service_type, lang)}
                                   </span>
                                 ))}
                               </div>
@@ -55,7 +55,7 @@ export default function PartnerRegions() {
                               {group.services.map((r, i) => (
                                 <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: i < group.services.length - 1 ? '1px dashed var(--border-color)' : 'none' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                    <span className="badge badge-secondary" style={{ fontSize: '0.7rem', background: 'var(--surface-overlay)', color: 'var(--text-muted)' }}>{getServiceTypeLabel(r.service_type)}</span>
+                                    <span className="badge badge-secondary" style={{ fontSize: '0.7rem', background: 'var(--surface-overlay)', color: 'var(--text-muted)' }}>{getServiceTypeLabel(r.service_type, lang)}</span>
                                     <span className={`badge ${r.is_active ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.65rem' }}>
                                       {r.is_active ? t('Live', 'लाइव', 'লাইভ') : t('Inactive', 'निष्क्रिय', 'নিষ্ক্রিয়')}
                                     </span>

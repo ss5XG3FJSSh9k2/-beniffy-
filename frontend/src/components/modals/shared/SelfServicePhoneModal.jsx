@@ -17,24 +17,24 @@ export default function SelfServicePhoneModal() {
           <div className="modal-content glass-card" style={{ maxWidth: '400px' }}>
             <PanelErrorBoundary t={t}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Change Phone Number</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{t('Change Phone Number', 'फ़ोन नंबर बदलें', 'ফোন নম্বর পরিবর্তন করুন')}</h3>
               <button className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }} onClick={() => setShowSelfServicePhoneModal(false)}><X size={14} /></button>
             </div>
 
             {!selfServiceOtpSent ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                 <div className="input-group">
-                  <label className="input-label">Current Phone</label>
+                  <label className="input-label">{t('Current Phone', 'मौजूदा फ़ोन', 'বর্তমান ফোন')}</label>
                   <input type="text" className="text-input" disabled readOnly value={currentUser?.phone || ''} style={{ opacity: 0.7 }} />
                 </div>
                 <div className="input-group">
-                  <label className="input-label">New 10-Digit Phone Number</label>
+                  <label className="input-label">{t('New 10-Digit Phone Number', 'नया 10 अंकों का फ़ोन नंबर', 'নতুন ১০ সংখ্যার ফোন নম্বর')}</label>
                   <PhoneInput
-                    className="text-input" placeholder="Enter new phone number" value={selfServiceNewPhone} onChange={e => setSelfServiceNewPhone(e.target.value)}
+                    className="text-input" placeholder={t('Enter new phone number', 'नया फ़ोन नंबर दर्ज करें', 'নতুন ফোন নম্বর লিখুন')} value={selfServiceNewPhone} onChange={e => setSelfServiceNewPhone(e.target.value)}
                   />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                  <button className="btn btn-secondary" onClick={() => setShowSelfServicePhoneModal(false)}>Cancel</button>
+                  <button className="btn btn-secondary" onClick={() => setShowSelfServicePhoneModal(false)}>{t('Cancel', 'रद्द करें', 'বাতিল করুন')}</button>
                   <button
                     className="btn btn-primary"
                     disabled={selfServiceLoading || !selfServiceNewPhone}
@@ -53,18 +53,23 @@ export default function SelfServicePhoneModal() {
                         const data = await res.json().catch(() => ({}));
                         if (res.ok) {
                           setSelfServiceOtpSent(true);
-                          showToast(demoOtpMode ? 'OTP sent to new phone number (Mock OTP: 123456)' : 'OTP sent to both phone numbers', 'info');
+                          showToast(
+                            demoOtpMode
+                              ? t('OTP sent to new phone number (Mock OTP: 123456)', 'नए फ़ोन नंबर पर OTP भेजा गया (डेमो OTP: 123456)', 'নতুন ফোন নম্বরে OTP পাঠানো হয়েছে (ডেমো OTP: 123456)')
+                              : t('OTP sent to both phone numbers', 'दोनों फ़ोन नंबरों पर OTP भेजा गया', 'দুটি ফোন নম্বরেই OTP পাঠানো হয়েছে'),
+                            'info'
+                          );
                         } else {
                           showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
                         }
                       } catch (err) {
-                        showToast('Network error sending OTP', 'error');
+                        showToast(t('Network error sending OTP', 'OTP भेजने में नेटवर्क त्रुटि', 'OTP পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
                       } finally {
                         setSelfServiceLoading(false);
                       }
                     }}
                   >
-                    Send Verification Code
+                    {t('Send Verification Code', 'सत्यापन कोड भेजें', 'যাচাইকরণ কোড পাঠান')}
                   </button>
                 </div>
               </div>
@@ -75,7 +80,7 @@ export default function SelfServicePhoneModal() {
                   {demoOtpMode && <span> · {t('Demo code', 'डेमो कोड', 'ডেমো কোড')}: <strong>123456</strong></span>}
                 </div>
                 <div className="input-group">
-                  <label className="input-label">Verification Code (Current Phone OTP)</label>
+                  <label className="input-label">{t('Verification Code (Current Phone OTP)', 'सत्यापन कोड (मौजूदा फ़ोन OTP)', 'যাচাইকরণ কোড (বর্তমান ফোনের OTP)')}</label>
                   <OtpInput
                     length={6}
                     className="text-input otp-input"
@@ -85,7 +90,7 @@ export default function SelfServicePhoneModal() {
                   />
                 </div>
                 <div className="input-group">
-                  <label className="input-label">Verification Code (New Phone OTP)</label>
+                  <label className="input-label">{t('Verification Code (New Phone OTP)', 'सत्यापन कोड (नया फ़ोन OTP)', 'যাচাইকরণ কোড (নতুন ফোনের OTP)')}</label>
                   <OtpInput
                     length={6}
                     className="text-input otp-input"
@@ -95,7 +100,7 @@ export default function SelfServicePhoneModal() {
                   />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                  <button className="btn btn-secondary" onClick={() => setSelfServiceOtpSent(false)}>Back</button>
+                  <button className="btn btn-secondary" onClick={() => setSelfServiceOtpSent(false)}>{t('Back', 'पीछे', 'পেছনে')}</button>
                   <button
                     className="btn btn-accent"
                     disabled={selfServiceLoading || !selfServiceOtp || !selfServiceNewOtp}
@@ -114,19 +119,19 @@ export default function SelfServicePhoneModal() {
                         const data = await res.json().catch(() => ({}));
                         if (res.ok) {
                           currentUser.phone = selfServiceNewPhone;
-                          showToast('Phone number updated successfully!', 'success');
+                          showToast(t('Phone number updated successfully!', 'फ़ोन नंबर सफलतापूर्वक अपडेट हो गया!', 'ফোন নম্বর সফলভাবে আপডেট হয়েছে!'), 'success');
                           setShowSelfServicePhoneModal(false);
                         } else {
                           showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
                         }
                       } catch (err) {
-                        showToast('Network error verifying code', 'error');
+                        showToast(t('Network error verifying code', 'कोड सत्यापित करने में नेटवर्क त्रुटि', 'কোড যাচাই করতে নেটওয়ার্ক সমস্যা'), 'error');
                       } finally {
                         setSelfServiceLoading(false);
                       }
                     }}
                   >
-                    Verify & Save
+                    {t('Verify & Save', 'सत्यापित करें और सहेजें', 'যাচাই করে সংরক্ষণ করুন')}
                   </button>
                 </div>
               </div>

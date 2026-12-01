@@ -1,5 +1,5 @@
 import React from 'react';
-import { CALC_AVG_MARGIN_PCT, SERVICE_TYPES } from '../../lib/services';
+import { CALC_AVG_MARGIN_PCT, SERVICE_TYPES, getServiceTypeLabel } from '../../lib/services';
 import { Calculator, ShieldAlert, ShoppingBag, Sparkles } from 'lucide-react';
 import { PhoneInput } from '../../components/PhoneInput';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -7,7 +7,7 @@ import { useApp } from '../../context/AppContext';
 
 export default function MarketingView() {
   const {
-    calcBill, calcConfig, calcCustomers, calcMarketplace, calculatorCollapsed, handlePartnerSubmit, partnerContactName, partnerEmail, partnerName, partnerPhone, partnerRegionId, partnerServiceTypes, regions, resolve, setCalcBill, setCalcCustomers, setCalcMarketplace, setCalculatorCollapsed, setPartnerContactName, setPartnerEmail, setPartnerName, setPartnerPhone, setPartnerRegionId, setPartnerServiceTypes, switchViewToRole, t, themes, toggleTheme
+    calcBill, calcConfig, calcCustomers, calcMarketplace, calculatorCollapsed, handlePartnerSubmit, lang, partnerContactName, partnerEmail, partnerName, partnerPhone, partnerRegionId, partnerServiceTypes, regions, resolve, setCalcBill, setCalcCustomers, setCalcMarketplace, setCalculatorCollapsed, setPartnerContactName, setPartnerEmail, setPartnerName, setPartnerPhone, setPartnerRegionId, setPartnerServiceTypes, switchViewToRole, t, themes, toggleTheme
   } = useApp();
     return (
       <div className="marketing-container">
@@ -243,7 +243,7 @@ export default function MarketingView() {
                         }
                       }}
                     />
-                    {st.label}
+                    {getServiceTypeLabel(st.value, lang)}
                   </label>
                 ))}
               </div>

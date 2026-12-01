@@ -327,19 +327,19 @@ export default function App() {
   const enablePushAlerts = async () => {
     try {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        showToast('Push alerts aren\'t supported on this browser', 'error');
+        showToast(t('Push alerts aren\'t supported on this browser', 'इस ब्राउज़र पर पुश अलर्ट काम नहीं करते', 'এই ব্রাউজারে পুশ অ্যালার্ট সমর্থিত নয়'), 'error');
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
-        showToast('Notification permission denied. Enable it in browser settings', 'error');
+        showToast(t('Notification permission denied. Enable it in browser settings', 'सूचना की अनुमति अस्वीकृत है। ब्राउज़र सेटिंग्स से चालू करें', 'বিজ্ঞপ্তির অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে চালু করুন'), 'error');
         return;
       }
       const reg = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
       const vapidRes = await fetch(`${API_BASE}/config/vapid`);
       const { publicKey } = await vapidRes.json();
-      if (!publicKey) { showToast('Push not configured on server', 'error'); return; }
+      if (!publicKey) { showToast(t('Push not configured on server', 'सर्वर पर पुश अलर्ट सेट नहीं है', 'সার্ভারে পুশ অ্যালার্ট সেট করা নেই'), 'error'); return; }
       const subscription = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
@@ -349,7 +349,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json', 'X-User-Id': currentUser.id },
         body: JSON.stringify({ subscription })
       });
-      if (res.ok) showToast('Order alerts enabled on this device', 'success');
+      if (res.ok) showToast(t('Order alerts enabled on this device', 'इस डिवाइस पर ऑर्डर अलर्ट चालू हो गए हैं', 'এই ডিভাইসে অর্ডার অ্যালার্ট চালু হয়েছে'), 'success');
       else throw new Error('save-failed');
     } catch (e) {
       console.error('[push] enable failed:', e);
@@ -502,7 +502,7 @@ export default function App() {
   useEffect(() => {
     const onSessionExpired = () => {
       clearSession();
-      showToast('Your session expired. Please log in again.', 'error');
+      showToast(t('Your session expired. Please log in again.', 'आपका सत्र समाप्त हो गया है। कृपया फिर से लॉग इन करें।', 'আপনার সেশন শেষ হয়ে গেছে। দয়া করে আবার লগ ইন করুন।'), 'error');
     };
     window.addEventListener('session-expired', onSessionExpired);
     return () => window.removeEventListener('session-expired', onSessionExpired);
@@ -1264,7 +1264,7 @@ export default function App() {
 
   const handleUpdatePartnerFeedback = async () => {
     if (['RESOLVED', 'DISMISSED'].includes(partnerFeedbackStatus) && partnerFeedbackNotes.trim().length < 10) {
-      showToast('Admin notes must be at least 10 characters for this status.', 'error');
+      showToast(t('Admin notes must be at least 10 characters for this status.', 'इस स्थिति के लिए एडमिन नोट कम से कम 10 अक्षरों का होना चाहिए।', 'এই অবস্থার জন্য অ্যাডমিন নোট কমপক্ষে ১০ অক্ষরের হতে হবে।'), 'error');
       return;
     }
     try {
@@ -1277,7 +1277,7 @@ export default function App() {
         })
       });
       if (res.ok) {
-        showToast('Feedback updated successfully!');
+        showToast(t('Feedback updated successfully!', 'प्रतिक्रिया सफलतापूर्वक अपडेट हो गई!', 'মতামত সফলভাবে আপডেট হয়েছে!'));
         setShowPartnerFeedbackModal(false);
         fetchAdminPartnerFeedback();
       } else {
@@ -1286,7 +1286,7 @@ export default function App() {
       }
     } catch (e) {
       console.error(e);
-      showToast('Network error', 'error');
+      showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
   const [redemptionApprovalSubTab, setRedemptionApprovalSubTab] = useState('pending');
@@ -1650,19 +1650,19 @@ export default function App() {
   const renderKycStatusBadge = (status, isActive) => {
     const st = String(status || '').toUpperCase();
     if (st === 'APPROVED' && isActive !== false) {
-      return <span className="badge badge-success" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>ACTIVE</span>;
+      return <span className="badge badge-success" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{t('ACTIVE', 'सक्रिय', 'সক্রিয়')}</span>;
     }
     if (st === 'DEACTIVATED' || isActive === false) {
-      return <span className="badge badge-inactive" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>INACTIVE</span>;
+      return <span className="badge badge-inactive" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{t('INACTIVE', 'निष्क्रिय', 'নিষ্ক্রিয়')}</span>;
     }
     if (st === 'PENDING') {
-      return <span className="badge badge-warning" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>PENDING</span>;
+      return <span className="badge badge-warning" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{t('PENDING', 'लंबित', 'বাকি')}</span>;
     }
     if (st === 'REJECTED') {
-      return <span className="badge badge-danger" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>REJECTED</span>;
+      return <span className="badge badge-danger" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{t('REJECTED', 'अस्वीकृत', 'বাতিল')}</span>;
     }
     if (st === 'BLACKLISTED') {
-      return <span className="badge badge-danger" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>BLACKLISTED</span>;
+      return <span className="badge badge-danger" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{t('BLACKLISTED', 'ब्लैकलिस्टेड', 'ব্ল্যাকলিস্টেড')}</span>;
     }
     return <span className="badge badge-inactive" style={{ whiteSpace: 'nowrap', minWidth: '52px', display: 'inline-flex', justifyContent: 'center' }}>{st || 'INACTIVE'}</span>;
   };
@@ -1815,7 +1815,7 @@ export default function App() {
         fetchDbState();
       }
     } catch (err) {
-      showToast('Network error submitting feedback', 'error');
+      showToast(t('Network error submitting feedback', 'प्रतिक्रिया भेजने में नेटवर्क त्रुटि', 'মতামত পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
     setDeliveredModalOrder(null);
     setDeliveredRating(5);
@@ -1842,7 +1842,7 @@ export default function App() {
             showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
           }
         } catch (err) {
-          showToast('Network error clearing rate limits', 'error');
+          showToast(t('Network error clearing rate limits', 'रेट लिमिट साफ़ करने में नेटवर्क त्रुटि', 'রেট লিমিট পরিষ্কার করতে নেটওয়ার্ক সমস্যা'), 'error');
         }
       },
       true,
@@ -1928,7 +1928,7 @@ export default function App() {
     } catch (e) {
       console.error(e);
       setFlagClearError('Error clearing flag');
-      showToast('Error clearing flag', 'error');
+      showToast(t('Error clearing flag', 'फ़्लैग हटाने में त्रुटि', 'ফ্ল্যাগ সরাতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -2333,7 +2333,7 @@ export default function App() {
 
   const handleMarkPayoutsPaid = async () => {
     if (paymentRefValue.length < 4) {
-      showToast('Payment reference must be at least 4 characters', 'error');
+      showToast(t('Payment reference must be at least 4 characters', 'भुगतान संदर्भ कम से कम 4 अक्षरों का होना चाहिए', 'পেমেন্ট রেফারেন্স কমপক্ষে ৪ অক্ষরের হতে হবে'), 'error');
       return;
     }
     const payloads = adminPayouts.filter(p => selectedPayoutIds.includes(p.id)).map(p => ({ id: p.id, type: p.type, source: p.source }));
@@ -2346,7 +2346,7 @@ export default function App() {
         body: JSON.stringify({ payouts: payloads, payment_reference: paymentRefValue })
       });
       if (res.ok) {
-        showToast(`Successfully marked ${payloads.length} payouts as paid!`);
+        showToast(t(`Successfully marked ${payloads.length} payouts as paid!`, `${payloads.length} भुगतान सफलतापूर्वक पेड चिह्नित किए गए!`, `${payloads.length}টি পেআউট সফলভাবে পরিশোধিত চিহ্নিত হয়েছে!`));
         setPaymentRefModalOpen(false);
         setPaymentRefValue('');
         setSelectedPayoutIds([]);
@@ -2363,7 +2363,7 @@ export default function App() {
 
   const handleMarkPartnerPayoutPaid = async () => {
     if (paymentRefValue.length < 4) {
-      showToast('Payment reference must be at least 4 characters', 'error');
+      showToast(t('Payment reference must be at least 4 characters', 'भुगतान संदर्भ कम से कम 4 अक्षरों का होना चाहिए', 'পেমেন্ট রেফারেন্স কমপক্ষে ৪ অক্ষরের হতে হবে'), 'error');
       return;
     }
     try {
@@ -2373,7 +2373,7 @@ export default function App() {
         body: JSON.stringify({ payment_reference: paymentRefValue })
       });
       if (res.ok) {
-        showToast('Successfully marked partner payout as paid!');
+        showToast(t('Successfully marked partner payout as paid!', 'पार्टनर भुगतान सफलतापूर्वक पेड चिह्नित किया गया!', 'পার্টনার পেআউট সফলভাবে পরিশোধিত চিহ্নিত হয়েছে!'));
         setMarkingPartnerId(null);
         setPaymentRefValue('');
         fetchAdminPartnerPayouts();
@@ -3045,12 +3045,12 @@ export default function App() {
             showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
             return;
           }
-          showToast('Region deleted successfully', 'success');
+          showToast(t('Region deleted successfully', 'क्षेत्र सफलतापूर्वक हटाया गया', 'অঞ্চল সফলভাবে মুছে ফেলা হয়েছে'), 'success');
           fetchAdminRegions();
           fetchDbState();
           fetchSetupProgress();
         } catch (err) {
-          showToast('Error deleting region', 'error');
+          showToast(t('Error deleting region', 'क्षेत्र हटाने में त्रुटि', 'অঞ্চল মুছে ফেলতে সমস্যা হয়েছে'), 'error');
         }
       },
       true,
@@ -3194,7 +3194,7 @@ export default function App() {
   const handleRejectLeadSubmit = async () => {
     if (!rejectLeadId) return;
     if (!rejectLeadReason || rejectLeadReason.trim().length < 5) {
-      showToast('Rejection reason must be at least 5 characters', 'error');
+      showToast(t('Rejection reason must be at least 5 characters', 'अस्वीकृति का कारण कम से कम 5 अक्षरों का होना चाहिए', 'বাতিলের কারণ কমপক্ষে ৫ অক্ষরের হতে হবে'), 'error');
       return;
     }
     try {
@@ -3205,7 +3205,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Lead marked as Do Not Onboard (Rejected)', 'success');
+        showToast(t('Lead marked as Do Not Onboard (Rejected)', 'लीड को अस्वीकृत चिह्नित किया गया', 'লিডটি বাতিল হিসেবে চিহ্নিত হয়েছে'), 'success');
         setShowRejectLeadModal(false);
         setRejectLeadReason('');
         setRejectLeadId(null);
@@ -3214,7 +3214,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error rejecting lead', 'error');
+      showToast(t('Error rejecting lead', 'लीड अस्वीकार करने में त्रुटि', 'লিড বাতিল করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -3227,28 +3227,28 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Lead status returned to NEW', 'success');
+        showToast(t('Lead status returned to NEW', 'लीड स्थिति वापस नया की गई', 'লিডের অবস্থা আবার নতুন করা হয়েছে'), 'success');
         fetchAdminPartners();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error reconsidering lead', 'error');
+      showToast(t('Error reconsidering lead', 'लीड पुनः खोलने में त्रुटि', 'লিড পুনরায় চালু করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
   const handlePromoteLeadSubmit = async () => {
     if (!selectedLeadToPromote) return;
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     if (!promoteDisplayName.trim()) {
-      showToast('Display name is required', 'error');
+      showToast(t('Display name is required', 'प्रदर्शन नाम आवश्यक है', 'প্রদর্শিত নাম প্রয়োজন'), 'error');
       return;
     }
     if (!promoteServiceTypes || promoteServiceTypes.length === 0) {
-      showToast('At least one service type is required', 'error');
+      showToast(t('At least one service type is required', 'कम से कम एक सेवा प्रकार चुनना आवश्यक है', 'কমপক্ষে একটি পরিষেবার ধরন নির্বাচন করা প্রয়োজন'), 'error');
       return;
     }
     if (!promoteRegionId) {
@@ -3270,7 +3270,7 @@ export default function App() {
       logApi('POST', `/admin/partner-leads/${selectedLeadToPromote.id}/promote`, { admin_id: currentUser.id, service_types: promoteServiceTypes }, res.status, data);
       if (res.ok) {
         const partnerPhone = data.user?.phone || data.partner?.contact_phone || selectedLeadToPromote.phone;
-        showToast(`Lead promoted to partner successfully! Partner login phone: ${partnerPhone}`, 'success');
+        showToast(t(`Lead promoted to partner successfully! Partner login phone: ${partnerPhone}`, `लीड सफलतापूर्वक पार्टनर बन गया! पार्टनर लॉगिन फ़ोन: ${partnerPhone}`, `লিড সফলভাবে পার্টনার হয়েছে! পার্টনার লগইন ফোন: ${partnerPhone}`), 'success');
         setShowPromoteLeadModal(false);
         fetchDbState();
         fetchAdminPartners();
@@ -3278,13 +3278,13 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error promoting lead', 'error');
+      showToast(t('Network error promoting lead', 'लीड को पार्टनर बनाने में नेटवर्क त्रुटि', 'লিড পার্টনার করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleApproveRedemption = async (id, notes) => {
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     try {
@@ -3299,7 +3299,7 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', `/admin/redemption-approvals/${id}/approve`, { admin_id: currentUser.id, notes }, res.status, data);
       if (res.ok) {
-        showToast('Redemption approval approved successfully');
+        showToast(t('Redemption approval approved successfully', 'रिडेम्पशन सफलतापूर्वक स्वीकृत हो गया', 'রিডেম্পশন সফলভাবে অনুমোদিত হয়েছে'));
         setShowApproveRedemptionModal(false);
         fetchRedemptionApprovals();
         fetchAnalytics();
@@ -3307,17 +3307,17 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error approving redemption', 'error');
+      showToast(t('Network error approving redemption', 'रिडेम्पशन स्वीकृत करने में नेटवर्क त्रुटि', 'রিডেম্পশন অনুমোদন করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleRejectRedemption = async (id, reason) => {
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     if (!reason || reason.trim().length < 10) {
-      showToast('Reason must be at least 10 characters long', 'error');
+      showToast(t('Reason must be at least 10 characters long', 'कारण कम से कम 10 अक्षरों का होना चाहिए', 'কারণ কমপক্ষে ১০ অক্ষরের হতে হবে'), 'error');
       return;
     }
     try {
@@ -3332,7 +3332,7 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', `/admin/redemption-approvals/${id}/reject`, { admin_id: currentUser.id, reason }, res.status, data);
       if (res.ok) {
-        showToast(`Refund of ${data.points_deducted} ${plural(data.points_deducted, 'point', 'points')} appended to customer's ledger`);
+        showToast(t(`Refund of ${data.points_deducted} ${plural(data.points_deducted, 'point', 'points')} appended to customer's ledger`, `ग्राहक के लेज़र में ${data.points_deducted} अंकों की वापसी जोड़ी गई`, `গ্রাহকের লেজারে ${data.points_deducted} পয়েন্ট ফেরত যোগ করা হয়েছে`));
         setShowRejectRedemptionModal(false);
         fetchRedemptionApprovals();
         fetchAnalytics();
@@ -3340,13 +3340,13 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error rejecting redemption', 'error');
+      showToast(t('Network error rejecting redemption', 'रिडेम्पशन अस्वीकार करने में नेटवर्क त्रुटि', 'রিডেম্পশন বাতিল করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleResolveDispute = async (id, outcome, notes) => {
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     try {
@@ -3370,7 +3370,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error resolving dispute', 'error');
+      showToast(t('Network error resolving dispute', 'विवाद सुलझाने में नेटवर्क त्रुटि', 'বিরোধ নিষ্পত্তি করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -3381,7 +3381,7 @@ export default function App() {
     if (isNaN(reinvest) || reinvest < 0 || reinvest > 100 ||
         isNaN(points) || points < 0 || points > 100 ||
         isNaN(cut) || cut < 0 || cut > 100) {
-      showToast('Values must be valid numbers between 0 and 100', 'error');
+      showToast(t('Values must be valid numbers between 0 and 100', 'मान 0 से 100 के बीच सही संख्या होनी चाहिए', 'মান ০ থেকে ১০০-এর মধ্যে সঠিক সংখ্যা হতে হবে'), 'error');
       return;
     }
     try {
@@ -3397,14 +3397,14 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Global commission config saved!');
+        showToast(t('Global commission config saved!', 'ग्लोबल कमीशन सेटिंग्स सहेजी गईं!', 'গ্লোবাল কমিশন সেটিংস সংরক্ষণ হয়েছে!'));
         setGlobalConfigDirty(false);
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error saving global config', 'error');
+      showToast(t('Network error saving global config', 'ग्लोबल सेटिंग्स सहेजने में नेटवर्क त्रुटि', 'গ্লোবাল সেটিংস সংরক্ষণে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -3437,7 +3437,7 @@ export default function App() {
       fetchSystemConfig();
     } catch (err) {
       setSupportSettingsError('Network error saving support settings.');
-      showToast('Network error saving support settings.', 'error');
+      showToast(t('Network error saving support settings.', 'सहायता सेटिंग्स सहेजने में नेटवर्क त्रुटि।', 'সহায়তা সেটিংস সংরক্ষণে নেটওয়ার্ক সমস্যা।'), 'error');
     } finally {
       setSavingSupportSettings(false);
     }
@@ -3445,7 +3445,7 @@ export default function App() {
 
   const handleSaveStoreOverride = async () => {
     if (!overrideStockistId) {
-      showToast('Select a stockist first', 'error');
+      showToast(t('Select a stockist first', 'पहले एक दुकान चुनें', 'আগে একটি দোকান নির্বাচন করুন'), 'error');
       return;
     }
     const reinvest = parseFloat(overrideReinvestPct);
@@ -3454,7 +3454,7 @@ export default function App() {
     if (isNaN(reinvest) || reinvest < 0 || reinvest > 100 ||
         isNaN(points) || points < 0 || points > 100 ||
         isNaN(cut) || cut < 0 || cut > 100) {
-      showToast('Values must be valid numbers between 0 and 100', 'error');
+      showToast(t('Values must be valid numbers between 0 and 100', 'मान 0 से 100 के बीच सही संख्या होनी चाहिए', 'মান ০ থেকে ১০০-এর মধ্যে সঠিক সংখ্যা হতে হবে'), 'error');
       return;
     }
     try {
@@ -3471,7 +3471,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Store commission override saved!');
+        showToast(t('Store commission override saved!', 'दुकान कमीशन ओवरराइड सहेजा गया!', 'দোকানের কমিশন ওভাররাইড সংরক্ষণ হয়েছে!'));
         setShowStoreOverrideModal(false);
         setOverrideStockistId('');
         fetchDbState();
@@ -3479,7 +3479,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error saving store override', 'error');
+      showToast(t('Network error saving store override', 'दुकान ओवरराइड सहेजने में नेटवर्क त्रुटि', 'দোকানের ওভাররাইড সংরক্ষণে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -3491,13 +3491,13 @@ export default function App() {
         try {
           const res = await adminFetch(`/admin/commission-config/store/${storeCfg.stockist_id}`, { method: 'DELETE' });
           if (res.ok) {
-            showToast('Store override removed!');
+            showToast(t('Store override removed!', 'दुकान ओवरराइड हटा दिया गया!', 'দোকানের ওভাররাইড সরানো হয়েছে!'));
             fetchDbState();
           } else {
-            showToast('Failed to remove override', 'error');
+            showToast(t('Failed to remove override', 'ओवरराइड हटाने में विफल', 'ওভাররাইড সরানো যায়নি'), 'error');
           }
         } catch (e) {
-          showToast('Error removing override', 'error');
+          showToast(t('Error removing override', 'ओवरराइड हटाने में त्रुटि', 'ওভাররাইড সরাতে সমস্যা হয়েছে'), 'error');
         }
       },
       true,
@@ -3704,7 +3704,7 @@ export default function App() {
             oData.forEach(newO => {
               const oldO = prev.find(o => o.id === newO.id);
               if (oldO && oldO.status !== newO.status) {
-                showToast(`Order #${newO.id.substring(2).toUpperCase()} status updated to ${formatOrderStatusDisplay(newO.status, newO.fulfillment_type)}!`, 'info');
+                showToast(t(`Order #${newO.id.substring(2).toUpperCase()} status updated to ${formatOrderStatusDisplay(newO.status, newO.fulfillment_type)}!`, `ऑर्डर #${newO.id.substring(2).toUpperCase()} की स्थिति अब ${formatOrderStatusDisplay(newO.status, newO.fulfillment_type)} है!`, `অর্ডার #${newO.id.substring(2).toUpperCase()}-এর অবস্থা এখন ${formatOrderStatusDisplay(newO.status, newO.fulfillment_type)}!`), 'info');
               }
             });
             return oData;
@@ -3837,7 +3837,7 @@ export default function App() {
         showToast(errText, 'error');
       }
     } catch (err) {
-      showToast('Backend connection error', 'error');
+      showToast(t('Backend connection error', 'सर्वर से कनेक्शन में त्रुटि', 'সার্ভারের সাথে সংযোগে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -3859,11 +3859,11 @@ export default function App() {
 
       if (res.ok) {
         if (data.requires_registration) {
-          showToast('Verification successful. Please register.');
+          showToast(t('Verification successful. Please register.', 'सत्यापन सफल रहा। कृपया पंजीकरण करें।', 'যাচাই সফল হয়েছে। দয়া করে নিবন্ধন করুন।'));
         } else {
           persistSession(data.user, data.token);
           setSelectedRegionId(data.user.region_id);
-          showToast(`Welcome back, ${data.user.name}!`);
+          showToast(t(`Welcome back, ${data.user.name}!`, `फिर से स्वागत है, ${data.user.name}!`, `আবার স্বাগতম, ${data.user.name}!`));
           setOtpSent(false);
           setLoginPhone('');
           setLoginOtp('');
@@ -3906,20 +3906,20 @@ export default function App() {
         }
       }
     } catch (err) {
-      showToast('Authentication service error', 'error');
+      showToast(t('Authentication service error', 'लॉगिन सेवा में त्रुटि', 'লগইন পরিষেবায় সমস্যা হয়েছে'), 'error');
     }
   };
 
   const handleRegister = async () => {
     if (!regName) {
-      showToast('Name is required', 'error');
+      showToast(t('Name is required', 'नाम आवश्यक है', 'নাম প্রয়োজন'), 'error');
       return;
     }
     try {
       let res, data;
       if (regIsStockist) {
         if (!regKycNumber || !regAddress) {
-          showToast('KYC details and Address are required', 'error');
+          showToast(t('KYC details and Address are required', 'KYC विवरण और पता आवश्यक है', 'KYC বিবরণ ও ঠিকানা প্রয়োজন'), 'error');
           return;
         }
         const payload = {
@@ -3955,7 +3955,7 @@ export default function App() {
 
       if (res.ok) {
         if (regIsStockist) {
-          showToast('KYC submitted! Awaiting Admin Approval.', 'warning');
+          showToast(t('KYC submitted! Awaiting Admin Approval.', 'KYC जमा हो गया! एडमिन की मंज़ूरी की प्रतीक्षा है।', 'KYC জমা হয়েছে! অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'), 'warning');
           // Clear states
           setOtpSent(false);
           setRegName('');
@@ -3964,7 +3964,7 @@ export default function App() {
         } else {
           persistSession(data.user, data.token);
           setSelectedRegionId(data.user.region_id);
-          showToast(`Account created for ${data.user.name}!`);
+          showToast(t(`Account created for ${data.user.name}!`, `${data.user.name} के लिए खाता बन गया!`, `${data.user.name}-এর অ্যাকাউন্ট তৈরি হয়েছে!`));
           setOtpSent(false);
           setRegName('');
         }
@@ -3972,7 +3972,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Registration error', 'error');
+      showToast(t('Registration error', 'पंजीकरण में त्रुटि', 'নিবন্ধনে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -3987,7 +3987,7 @@ export default function App() {
     setSettingsDraft(null);
     setSettingsErrors({});
     setStockistOrders([]);
-    showToast('Logged out successfully.');
+    showToast(t('Logged out successfully.', 'सफलतापूर्वक लॉग आउट हो गए।', 'সফলভাবে লগ আউট হয়েছেন।'));
   };
 
   const handleLogout = () => {
@@ -4078,7 +4078,7 @@ export default function App() {
         return true;
       }
     } catch(e) {
-      showToast('Network error', 'error');
+      showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
       return false;
     } finally {
       setSavingSettings(false);
@@ -4183,7 +4183,7 @@ export default function App() {
       const next = { ...prev, [sid]: { ...cart, items } };
       return enforceCartLimit(next, sid);
     });
-    showToast(`Added ${product.name} to cart`);
+    showToast(t(`Added ${product.name} to cart`, `${product.name} कार्ट में जोड़ा गया`, `${product.name} কার্টে যোগ করা হয়েছে`));
   };
 
   const updateCartQty = (productId, stockistId, change) => {
@@ -4342,7 +4342,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Checkout service error', 'error');
+      showToast(t('Checkout service error', 'चेकआउट सेवा में त्रुटि', 'চেকআউট পরিষেবায় সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4364,7 +4364,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Cancel request error', 'error');
+      showToast(t('Cancel request error', 'ऑर्डर रद्द करने में त्रुटि', 'অর্ডার বাতিল করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4390,7 +4390,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('No-show action error', 'error');
+      showToast(t('No-show action error', 'नो-शो कार्रवाई में त्रुटि', 'নো-শো পদক্ষেপে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4414,7 +4414,7 @@ export default function App() {
       }
       setDeliverySwitchConfirm(null);
     } catch (err) {
-      showToast('Fulfillment service error', 'error');
+      showToast(t('Fulfillment service error', 'पूर्ति सेवा में त्रुटि', 'ডেলিভারি পরিষেবায় সমস্যা হয়েছে'), 'error');
       setDeliverySwitchConfirm(null);
     }
   };
@@ -4428,13 +4428,13 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Split released! Stockist payout recorded.');
+        showToast(t('Split released! Stockist payout recorded.', 'स्प्लिट जारी किया गया! दुकानदार का भुगतान दर्ज हो गया।', 'স্প্লিট ছাড়া হয়েছে! দোকানদারের পেআউট নথিভুক্ত হয়েছে।'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Release split error', 'error');
+      showToast(t('Release split error', 'स्प्लिट जारी करने में त्रुटि', 'স্প্লিট ছাড়তে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4605,7 +4605,7 @@ export default function App() {
         return false;
       }
     } catch (err) {
-      showToast('Profile update error', 'error');
+      showToast(t('Profile update error', 'प्रोफ़ाइल अपडेट करने में त्रुटि', 'প্রোফাইল আপডেট করতে সমস্যা হয়েছে'), 'error');
       return false;
     } finally {
       setProfileSaving(false);
@@ -4697,7 +4697,7 @@ export default function App() {
       logApi('POST', endpoint.replace(API_BASE, ''), payload, res.status, data);
       if (res.ok) {
         if (!data.token) {
-          showToast('Account created. Please sign in.', 'success', null, { keepOnScreenChange: true });
+          showToast(t('Account created. Please sign in.', 'खाता बन गया। कृपया साइन इन करें।', 'অ্যাকাউন্ট তৈরি হয়েছে। দয়া করে সাইন ইন করুন।'), 'success', null, { keepOnScreenChange: true });
           setShowCustomerSignup(false);
           return;
         }
@@ -4710,7 +4710,7 @@ export default function App() {
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (err) { showToast('Registration error', 'error'); } finally { setSignupSubmitting(false); }
+    } catch (err) { showToast(t('Registration error', 'पंजीकरण में त्रुटि', 'নিবন্ধনে সমস্যা হয়েছে'), 'error'); } finally { setSignupSubmitting(false); }
   };
 
   const handleAdminRefund = async (orderId) => {
@@ -4721,13 +4721,13 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Refund processed successfully!', 'success');
+        showToast(t('Refund processed successfully!', 'रिफंड सफलतापूर्वक पूरा हुआ!', 'রিফান্ড সফলভাবে সম্পন্ন হয়েছে!'), 'success');
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error processing refund', 'error');
+      showToast(t('Network error processing refund', 'रिफंड करने में नेटवर्क त्रुटि', 'রিফান্ড করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -4742,14 +4742,14 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Flag dismissed and moved to audit history.');
+        showToast(t('Flag dismissed and moved to audit history.', 'फ़्लैग खारिज कर ऑडिट इतिहास में भेजा गया।', 'ফ্ল্যাগ বাতিল করে অডিট ইতিহাসে পাঠানো হয়েছে।'));
         setDismissReason(prev => { const n = { ...prev }; delete n[anomalyId]; return n; });
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Dismiss error', 'error');
+      showToast(t('Dismiss error', 'खारिज करने में त्रुटि', 'বাতিল করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4762,13 +4762,13 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Anomaly marked as investigated.');
+        showToast(t('Anomaly marked as investigated.', 'विसंगति की जांच पूरी चिह्नित की गई।', 'অসঙ্গতিটি তদন্ত করা হয়েছে হিসেবে চিহ্নিত হয়েছে।'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Investigate error', 'error');
+      showToast(t('Investigate error', 'जांच चिह्नित करने में त्रुटि', 'তদন্ত চিহ্নিত করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4822,16 +4822,16 @@ export default function App() {
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (err) { showToast('Registration error', 'error'); } finally { setSignupSubmitting(false); }
+    } catch (err) { showToast(t('Registration error', 'पंजीकरण में त्रुटि', 'নিবন্ধনে সমস্যা হয়েছে'), 'error'); } finally { setSignupSubmitting(false); }
   };
 
   const handleRedeemPoints = async () => {
     if (!redeemAmount || parseFloat(redeemAmount) <= 0) {
-      showToast('Enter a valid points value', 'error');
+      showToast(t('Enter a valid points value', 'मान्य पॉइंट्स संख्या दर्ज करें', 'সঠিক পয়েন্টের সংখ্যা লিখুন'), 'error');
       return;
     }
     if (parseFloat(redeemAmount) > customerBalance) {
-      showToast('Insufficient points balance', 'error');
+      showToast(t('Insufficient points balance', 'पर्याप्त पॉइंट्स नहीं हैं', 'পর্যাপ্ত পয়েন্ট নেই'), 'error');
       return;
     }
     setShowRedeemConfirmModal(true);
@@ -4863,17 +4863,17 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Redemption service error', 'error');
+      showToast(t('Redemption service error', 'रिडेम्पशन सेवा में त्रुटि', 'রিডেম্পশন পরিষেবায় সমস্যা হয়েছে'), 'error');
     }
   };
 
   const handleSubmitFraudReport = async () => {
     if (!fraudSubject || !fraudSubject.trim()) {
-      showToast('Please select a subject', 'error');
+      showToast(t('Please select a subject', 'कृपया एक विषय चुनें', 'দয়া করে একটি বিষয় নির্বাচন করুন'), 'error');
       return;
     }
     if (!fraudDescription || fraudDescription.trim().length < 20) {
-      showToast('Description must be at least 20 characters long', 'error');
+      showToast(t('Description must be at least 20 characters long', 'विवरण कम से कम 20 अक्षरों का होना चाहिए', 'বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে'), 'error');
       return;
     }
     try {
@@ -4891,7 +4891,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Report submitted. Our team will review it.', 'success');
+        showToast(t('Report submitted. Our team will review it.', 'रिपोर्ट भेज दी गई। हमारी टीम इसकी जांच करेगी।', 'রিপোর্ট জমা হয়েছে। আমাদের টিম এটি খতিয়ে দেখবে।'), 'success');
         setShowFraudReportModal(false);
         setFraudDescription('');
         setFraudLinkedEntityType('');
@@ -4901,7 +4901,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error submitting report', 'error');
+      showToast(t('Error submitting report', 'रिपोर्ट भेजने में त्रुटि', 'রিপোর্ট পাঠাতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -4915,14 +4915,14 @@ export default function App() {
         body: JSON.stringify({ name: editCustomerName, email: editCustomerEmail })
       });
       if (res.ok) {
-        showToast('Customer updated', 'success');
+        showToast(t('Customer updated', 'ग्राहक विवरण अपडेट हुआ', 'গ্রাহকের তথ্য আপডেট হয়েছে'), 'success');
         closeCustomerModals();
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Update failed', 'error');
       }
-    } catch (e) { showToast('Error updating customer', 'error'); }
+    } catch (e) { showToast(t('Error updating customer', 'ग्राहक अपडेट करने में त्रुटि', 'গ্রাহক আপডেট করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleSendCurrentPhoneOtp = async () => {
@@ -4938,7 +4938,7 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Failed to send OTP', 'error');
       }
-    } catch (e) { showToast('Error sending OTP', 'error'); }
+    } catch (e) { showToast(t('Error sending OTP', 'OTP भेजने में त्रुटि', 'OTP পাঠাতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleVerifyCurrentPhoneOtp = async () => {
@@ -4953,13 +4953,13 @@ export default function App() {
         body: JSON.stringify({ otp: changePhoneCurrentOtp })
       });
       if (res.ok) {
-        showToast('Verified', 'success');
+        showToast(t('Verified', 'सत्यापित', 'যাচাই সম্পন্ন'), 'success');
         setChangePhoneStep('new');
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Invalid OTP', 'error');
       }
-    } catch (e) { showToast('Error verifying OTP', 'error'); }
+    } catch (e) { showToast(t('Error verifying OTP', 'OTP सत्यापित करने में त्रुटि', 'OTP যাচাই করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleSendNewPhoneOtp = async () => {
@@ -4974,12 +4974,12 @@ export default function App() {
         body: JSON.stringify({ newPhone: changePhoneNewNumber })
       });
       if (res.ok) {
-        showToast('OTP sent to new phone', 'success');
+        showToast(t('OTP sent to new phone', 'नए फ़ोन पर OTP भेजा गया', 'নতুন ফোনে OTP পাঠানো হয়েছে'), 'success');
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Failed to send OTP', 'error');
       }
-    } catch (e) { showToast('Error sending OTP', 'error'); }
+    } catch (e) { showToast(t('Error sending OTP', 'OTP भेजने में त्रुटि', 'OTP পাঠাতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleVerifyNewPhoneOtp = async () => {
@@ -5003,7 +5003,7 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Invalid OTP', 'error');
       }
-    } catch (e) { showToast('Error verifying OTP', 'error'); }
+    } catch (e) { showToast(t('Error verifying OTP', 'OTP सत्यापित करने में त्रुटि', 'OTP যাচাই করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleChangeCustomerPhone = async () => {
@@ -5015,24 +5015,24 @@ export default function App() {
         body: JSON.stringify({ newPhone: changePhoneNewNumber })
       });
       if (res.ok) {
-        showToast('Phone number updated successfully', 'success');
+        showToast(t('Phone number updated successfully', 'फ़ोन नंबर सफलतापूर्वक अपडेट हुआ', 'ফোন নম্বর সফলভাবে আপডেট হয়েছে'), 'success');
         closeCustomerModals();
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Phone change failed', 'error');
       }
-    } catch (e) { showToast('Error changing phone', 'error'); }
+    } catch (e) { showToast(t('Error changing phone', 'फ़ोन नंबर बदलने में त्रुटि', 'ফোন নম্বর পরিবর্তন করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleIssuePointsCredit = async () => {
     if (!selectedCustomerDetail) return;
     if (!pointsCreditAmount || parseFloat(pointsCreditAmount) <= 0) {
-      showToast('Enter a positive points amount', 'error');
+      showToast(t('Enter a positive points amount', 'शून्य से अधिक पॉइंट्स दर्ज करें', 'শূন্যের বেশি পয়েন্ট লিখুন'), 'error');
       return;
     }
     if (!pointsCreditReason || !pointsCreditReason.trim()) {
-      showToast('Reason is required', 'error');
+      showToast(t('Reason is required', 'कारण आवश्यक है', 'কারণ প্রয়োজন'), 'error');
       return;
     }
     try {
@@ -5042,14 +5042,14 @@ export default function App() {
         body: JSON.stringify({ amount: pointsCreditAmount, reason: pointsCreditReason })
       });
       if (res.ok) {
-        showToast('Points credited successfully', 'success');
+        showToast(t('Points credited successfully', 'पॉइंट्स सफलतापूर्वक जोड़े गए', 'পয়েন্ট সফলভাবে যোগ হয়েছে'), 'success');
         closeCustomerModals();
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Points credit failed', 'error');
       }
-    } catch (e) { showToast('Error crediting points', 'error'); }
+    } catch (e) { showToast(t('Error crediting points', 'पॉइंट्स जोड़ने में त्रुटि', 'পয়েন্ট যোগ করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleToggleCustomerDeactivate = (cust) => {
@@ -5058,14 +5058,14 @@ export default function App() {
       try {
         const res = await fetch(`${API_BASE}/admin/customers/${cust.id}/${endpoint}`, { method: 'POST' });
         if (res.ok) {
-          showToast(`Customer ${cust.is_active ? 'deactivated' : 'reactivated'}`, 'success');
+          showToast(t(`Customer ${cust.is_active ? 'deactivated' : 'reactivated'}`, `ग्राहक ${cust.is_active ? 'निष्क्रिय किया गया' : 'पुनः सक्रिय किया गया'}`, `গ্রাহক ${cust.is_active ? 'নিষ্ক্রিয় করা হয়েছে' : 'পুনরায় সক্রিয় করা হয়েছে'}`), 'success');
           fetchDbState();
           fetchSetupProgress();
         } else {
           const d = await res.json().catch(() => ({}));
           showToast(d.error || 'Action failed', 'error');
         }
-      } catch (e) { showToast('Error updating customer status', 'error'); }
+      } catch (e) { showToast(t('Error updating customer status', 'ग्राहक स्थिति अपडेट करने में त्रुटि', 'গ্রাহকের অবস্থা আপডেট করতে সমস্যা হয়েছে'), 'error'); }
     };
 
     if (cust.is_active !== false) {
@@ -5085,7 +5085,7 @@ export default function App() {
   // Admin Handlers (R6 Stockists)
   const handleCreateStockist = async () => {
     if (!createStkName || !createStkPhone) {
-      showToast('Name and phone are required', 'error');
+      showToast(t('Name and phone are required', 'नाम और फ़ोन नंबर आवश्यक हैं', 'নাম ও ফোন নম্বর প্রয়োজন'), 'error');
       return;
     }
     if (!createStkRegion) {
@@ -5127,7 +5127,7 @@ export default function App() {
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        showToast('New stockist created successfully', 'success');
+        showToast(t('New stockist created successfully', 'नया दुकानदार सफलतापूर्वक जोड़ा गया', 'নতুন দোকানদার সফলভাবে তৈরি হয়েছে'), 'success');
         setShowCreateStockistModal(false);
         setCreateStkName(''); setCreateStkPhone(''); setCreateStkVendor('');
         fetchDbState();
@@ -5136,7 +5136,7 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Failed to create stockist', 'error');
       }
-    } catch (e) { showToast('Error creating stockist', 'error'); }
+    } catch (e) { showToast(t('Error creating stockist', 'दुकानदार बनाने में त्रुटि', 'দোকানদার তৈরি করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleEditStockist = async () => {
@@ -5195,7 +5195,7 @@ export default function App() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          showToast('Stockist details updated', 'success');
+          showToast(t('Stockist details updated', 'दुकानदार विवरण अपडेट हुआ', 'দোকানদারের বিবরণ আপডেট হয়েছে'), 'success');
           setShowEditStockistModal(false);
           setEditStkKeepOldVendor(false);
           fetchDbState();
@@ -5203,7 +5203,7 @@ export default function App() {
           const d = await res.json().catch(() => ({}));
           showToast(d.error || 'Update failed', 'error');
         }
-      } catch (e) { showToast('Error updating stockist', 'error'); }
+      } catch (e) { showToast(t('Error updating stockist', 'दुकानदार अपडेट करने में त्रुटि', 'দোকানদার আপডেট করতে সমস্যা হয়েছে'), 'error'); }
     };
 
     let kycStr = selectedStockistDetail.user?.kyc_details;
@@ -5245,7 +5245,7 @@ export default function App() {
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (e) { showToast('Error fetching rate preview', 'error'); }
+    } catch (e) { showToast(t('Error fetching rate preview', 'दर पूर्वावलोकन लाने में त्रुटि', 'হারের প্রিভিউ আনতে সমস্যা হয়েছে'), 'error'); }
     finally { setCommissionPreviewLoading(false); }
   };
 
@@ -5256,7 +5256,7 @@ export default function App() {
     if (commissionTypedConfirm !== 'CONFIRM') {
       setCommissionRateError('Type CONFIRM to apply commission rate change');
       if (commissionConfirmRef.current) commissionConfirmRef.current.focus();
-      showToast('Type CONFIRM to apply commission rate change', 'error');
+      showToast(t('Type CONFIRM to apply commission rate change', 'कमीशन दर बदलाव लागू करने के लिए CONFIRM लिखें', 'কমিশন হারের পরিবর্তন প্রয়োগ করতে CONFIRM লিখুন'), 'error');
       return;
     }
     setCommissionSubmitting(true);
@@ -5267,7 +5267,7 @@ export default function App() {
         body: JSON.stringify({ rate_percent: newCommissionRate, confirmationText: 'CONFIRM' })
       });
       if (res.ok) {
-        showToast('Commission rate updated successfully', 'success');
+        showToast(t('Commission rate updated successfully', 'कमीशन दर सफलतापूर्वक अपडेट हुई', 'কমিশন হার সফলভাবে আপডেট হয়েছে'), 'success');
         setShowCommissionRateModal(false);
         setNewCommissionRate(''); setCommissionRatePreview(null); setCommissionTypedConfirm('');
         fetchDbState();
@@ -5275,7 +5275,7 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Update failed', 'error');
       }
-    } catch (e) { showToast('Error updating commission rate', 'error'); }
+    } catch (e) { showToast(t('Error updating commission rate', 'कमीशन दर अपडेट करने में त्रुटि', 'কমিশন হার আপডেট করতে সমস্যা হয়েছে'), 'error'); }
     finally { setCommissionSubmitting(false); }
   };
 
@@ -5292,14 +5292,14 @@ export default function App() {
         body: JSON.stringify({ region_id: newStockistRegion })
       });
       if (res.ok) {
-        showToast('Stockist region changed successfully', 'success');
+        showToast(t('Stockist region changed successfully', 'दुकानदार का क्षेत्र सफलतापूर्वक बदला गया', 'দোকানদারের অঞ্চল সফলভাবে পরিবর্তন হয়েছে'), 'success');
         setShowStockistRegionModal(false);
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Region change failed', 'error');
       }
-    } catch (e) { showToast('Error changing region', 'error'); }
+    } catch (e) { showToast(t('Error changing region', 'क्षेत्र बदलने में त्रुटि', 'অঞ্চল পরিবর্তন করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleKycLookup = async () => {
@@ -5327,13 +5327,13 @@ export default function App() {
       try {
         const res = await fetch(`${API_BASE}/admin/stockists/${stk.id}/${endpoint}`, { method: 'POST' });
         if (res.ok) {
-          showToast(`Stockist ${stk.is_active ? 'deactivated' : 'reactivated'}`, 'success');
+          showToast(t(`Stockist ${stk.is_active ? 'deactivated' : 'reactivated'}`, `दुकानदार ${stk.is_active ? 'निष्क्रिय किया गया' : 'पुनः सक्रिय किया गया'}`, `দোকানদার ${stk.is_active ? 'নিষ্ক্রিয় করা হয়েছে' : 'পুনরায় সক্রিয় করা হয়েছে'}`), 'success');
           fetchDbState();
         } else {
           const d = await res.json().catch(() => ({}));
           showToast(d.error || 'Action failed', 'error');
         }
-      } catch (e) { showToast('Error updating stockist status', 'error'); }
+      } catch (e) { showToast(t('Error updating stockist status', 'दुकानदार स्थिति अपडेट करने में त्रुटि', 'দোকানদারের অবস্থা আপডেট করতে সমস্যা হয়েছে'), 'error'); }
     };
 
     if (stk.is_active !== false) {
@@ -5355,13 +5355,13 @@ export default function App() {
       try {
         const res = await fetch(`${API_BASE}/admin/stockists/${stk.id}`, { method: 'DELETE' });
         if (res.ok) {
-          showToast('Stockist deleted', 'success');
+          showToast(t('Stockist deleted', 'दुकानदार हटाया गया', 'দোকানদার মুছে ফেলা হয়েছে'), 'success');
           fetchDbState();
         } else {
           const d = await res.json().catch(() => ({}));
           showToast(d.error || 'Cannot delete: stockist has order history. Deactivate instead.', 'error');
         }
-      } catch (e) { showToast('Error deleting stockist', 'error'); }
+      } catch (e) { showToast(t('Error deleting stockist', 'दुकानदार हटाने में त्रुटि', 'দোকানদার মুছে ফেলতে সমস্যা হয়েছে'), 'error'); }
     };
     
     triggerConfirmModal(
@@ -5383,13 +5383,13 @@ export default function App() {
         body: JSON.stringify({ status })
       });
       if (res.ok) {
-        showToast(`Lead status updated to ${status}`, 'success');
+        showToast(t(`Lead status updated to ${status}`, `लीड की स्थिति ${status} पर अपडेट हुई`, `লিডের অবস্থা ${status}-এ আপডেট হয়েছে`), 'success');
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Status update failed', 'error');
       }
-    } catch (e) { showToast('Error updating lead status', 'error'); }
+    } catch (e) { showToast(t('Error updating lead status', 'लीड स्थिति अपडेट करने में त्रुटि', 'লিডের অবস্থা আপডেট করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleAddLeadNote = async () => {
@@ -5401,7 +5401,7 @@ export default function App() {
         body: JSON.stringify({ text: newLeadNoteText })
       });
       if (res.ok) {
-        showToast('Note added', 'success');
+        showToast(t('Note added', 'नोट जोड़ा गया', 'নোট যোগ করা হয়েছে'), 'success');
         setNewLeadNoteText('');
         setShowAddLeadNoteModal(false);
         fetchDbState();
@@ -5409,27 +5409,27 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Failed to add note', 'error');
       }
-    } catch (e) { showToast('Error adding note', 'error'); }
+    } catch (e) { showToast(t('Error adding note', 'नोट जोड़ने में त्रुटि', 'নোট যোগ করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleDeleteLead = async (leadId) => {
     try {
       const res = await fetch(`${API_BASE}/admin/partner-leads/${leadId}`, { method: 'DELETE' });
       if (res.ok) {
-        showToast('Lead deleted', 'success');
+        showToast(t('Lead deleted', 'लीड हटाई गई', 'লিড মুছে ফেলা হয়েছে'), 'success');
         setSelectedLeadDetail(null);
         fetchDbState();
       } else {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Delete failed', 'error');
       }
-    } catch (e) { showToast('Error deleting lead', 'error'); }
+    } catch (e) { showToast(t('Error deleting lead', 'लीड हटाने में त्रुटि', 'লিড মুছে ফেলতে সমস্যা হয়েছে'), 'error'); }
   };
 
   // Admin Handlers (R8 Fraud Reports)
   const handleUpdateFraudReportStatus = async (reportId, status, notes = '') => {
     if (['RESOLVED', 'DISMISSED'].includes(status) && (!notes || notes.trim().length < 10)) {
-      showToast('Admin notes (at least 10 chars) are required to resolve or dismiss', 'error');
+      showToast(t('Admin notes (at least 10 chars) are required to resolve or dismiss', 'निपटान या खारिज करने के लिए कम से कम 10 अक्षरों का एडमिन नोट आवश्यक है', 'সমাধান বা বাতিল করার জন্য কমপক্ষে ১০ অক্ষরের অ্যাডমিন নোট প্রয়োজন'), 'error');
       return;
     }
     try {
@@ -5439,7 +5439,7 @@ export default function App() {
         body: JSON.stringify({ status, adminNotes: notes })
       });
       if (res.ok) {
-        showToast(`Fraud report ${status.toLowerCase()}`, 'success');
+        showToast(t(`Fraud report ${status.toLowerCase()}`, `धोखाधड़ी रिपोर्ट की स्थिति: ${status.toLowerCase()}`, `জালিয়াতি রিপোর্টের অবস্থা: ${status.toLowerCase()}`), 'success');
         setSelectedFraudReportDetail(null);
         setFraudReportAdminNotes('');
         fetchDbState();
@@ -5447,7 +5447,7 @@ export default function App() {
         const d = await res.json().catch(() => ({}));
         showToast(d.error || 'Status update failed', 'error');
       }
-    } catch (e) { showToast('Error updating fraud report', 'error'); }
+    } catch (e) { showToast(t('Error updating fraud report', 'धोखाधड़ी रिपोर्ट अपडेट करने में त्रुटि', 'জালিয়াতি রিপোর্ট আপডেট করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   // ----------------------------------------------------
@@ -5518,7 +5518,7 @@ export default function App() {
       
       // Update local orders list instantly for visual feedback
       setStockistOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
-      showToast(`Offline Mode: Action queued locally`, 'warning');
+      showToast(t(`Offline Mode: Action queued locally`, `ऑफ़लाइन मोड: कार्रवाई फ़ोन में सेव हो गई`, `অফলাইন মোড: কাজটি ফোনে জমা রাখা হয়েছে`), 'warning');
       return;
     }
 
@@ -5533,14 +5533,14 @@ export default function App() {
       logApi('PATCH', `/orders/${orderId}/status`, payload, res.status, data);
 
       if (res.ok) {
-        showToast(`Order status updated to ${newStatus}`);
+        showToast(t(`Order status updated to ${newStatus}`, `ऑर्डर की स्थिति ${newStatus} पर अपडेट हुई`, `অর্ডারের অবস্থা ${newStatus}-এ আপডেট হয়েছে`));
         loadStockistData();
 
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Server update error', 'error');
+      showToast(t('Server update error', 'सर्वर अपडेट त्रुटि', 'সার্ভার আপডেট সমস্যা'), 'error');
     }
   };
 
@@ -5568,9 +5568,9 @@ export default function App() {
 
       if (res.ok) {
         if (data.failed_count > 0) {
-          showToast(`Synced ${data.synced_count} offline actions; ${data.failed_count} could not be applied (${(data.results || []).filter(r => !r.ok).map(r => r.error).filter(Boolean)[0] || 'rejected'}).`, 'warning');
+          showToast(t(`Synced ${data.synced_count} offline actions; ${data.failed_count} could not be applied (${(data.results || []).filter(r => !r.ok).map(r => r.error).filter(Boolean)[0] || 'rejected'}).`, `${data.synced_count} ऑफ़लाइन काम सिंक हुए; ${data.failed_count} लागू नहीं हो सके (${(data.results || []).filter(r => !r.ok).map(r => r.error).filter(Boolean)[0] || 'अस्वीकृत'})।`, `${data.synced_count}টি অফলাইন কাজ সিঙ্ক হয়েছে; ${data.failed_count}টি প্রয়োগ করা যায়নি (${(data.results || []).filter(r => !r.ok).map(r => r.error).filter(Boolean)[0] || 'বাতিল'})।`), 'warning');
         } else {
-          showToast(`Synced ${data.synced_count} offline actions successfully!`);
+          showToast(t(`Synced ${data.synced_count} offline actions successfully!`, `${data.synced_count} ऑफ़लाइन काम सफलतापूर्वक सिंक हो गए!`, `${data.synced_count}টি অফলাইন কাজ সফলভাবে সিঙ্ক হয়েছে!`));
         }
         setOfflineQueue([]);
         localStorage.removeItem('beniffy_offline_queue');
@@ -5578,10 +5578,10 @@ export default function App() {
         loadStockistData();
 
       } else {
-        showToast('Sync failed', 'error');
+        showToast(t('Sync failed', 'सिंक विफल रहा', 'সিঙ্ক ব্যর্থ হয়েছে'), 'error');
       }
     } catch (err) {
-      showToast('Connection to server failed during sync', 'error');
+      showToast(t('Connection to server failed during sync', 'सिंक करते समय सर्वर से कनेक्शन टूट गया', 'সিঙ্ক করার সময় সার্ভারের সাথে সংযোগ বিচ্ছিন্ন হয়েছে'), 'error');
     }
   };
 
@@ -5630,13 +5630,13 @@ export default function App() {
       logApi('POST', '/stockists/restock', payload, res.status, data);
 
       if (res.ok) {
-        showToast('Stock purchased and added from Wholesaler!');
+        showToast(t('Stock purchased and added from Wholesaler!', 'थोक विक्रेता से स्टॉक खरीदकर जोड़ा गया!', 'পাইকারি বিক্রেতার থেকে স্টক কিনে যোগ করা হয়েছে!'));
         loadStockistData();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error on restock', 'error');
+      showToast(t('Network error on restock', 'स्टॉक जोड़ने में नेटवर्क त्रुटि', 'স্টক যোগ করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -5649,10 +5649,10 @@ export default function App() {
     if (reason.length < 5) {
       setKycActionError('Rejection reason must be at least 5 characters');
       if (kycActionReasonRef.current) kycActionReasonRef.current.focus();
-      showToast('Rejection reason must be at least 5 characters', 'error');
+      showToast(t('Rejection reason must be at least 5 characters', 'अस्वीकृति का कारण कम से कम 5 अक्षरों का होना चाहिए', 'বাতিলের কারণ কমপক্ষে ৫ অক্ষরের হতে হবে'), 'error');
       return;
     }
-    if (!reason) { showToast('Reason is required for rejection', 'error'); return; }
+    if (!reason) { showToast(t('Reason is required for rejection', 'अस्वीकृति के लिए कारण आवश्यक है', 'বাতিল করার কারণ প্রয়োজন'), 'error'); return; }
     try {
       const res = await fetch(`${API_BASE}/admin/kyc/${userId}/reject`, {
         method: 'POST',
@@ -5661,13 +5661,13 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('KYC rejected');
+        showToast(t('KYC rejected', 'KYC अस्वीकृत', 'KYC বাতিল হয়েছে'));
         setShowKycActionModal(false);
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (e) { showToast('Server error rejecting KYC', 'error'); }
+    } catch (e) { showToast(t('Server error rejecting KYC', 'KYC अस्वीकार करने में सर्वर त्रुटि', 'KYC বাতিল করতে সার্ভার সমস্যা'), 'error'); }
   };
 
   const handleBlacklistKycUser = async (userId, reason) => {
@@ -5675,7 +5675,7 @@ export default function App() {
     if (!reason) { 
       setKycActionError('Reason is required for blacklisting');
       if (kycActionReasonRef.current) kycActionReasonRef.current.focus();
-      showToast('Reason is required for blacklisting', 'error'); 
+      showToast(t('Reason is required for blacklisting', 'ब्लैकलिस्ट करने के लिए कारण आवश्यक है', 'ব্ল্যাকলিস্ট করার কারণ প্রয়োজন'), 'error'); 
       return; 
     }
     try {
@@ -5686,13 +5686,13 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('User blacklisted');
+        showToast(t('User blacklisted', 'उपयोगकर्ता ब्लैकलिस्ट किया गया', 'ব্যবহারকারী ব্ল্যাকলিস্ট হয়েছেন'));
         setShowKycActionModal(false);
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (e) { showToast('Server error blacklisting user', 'error'); }
+    } catch (e) { showToast(t('Server error blacklisting user', 'उपयोगकर्ता ब्लैकलिस्ट करने में सर्वर त्रुटि', 'ব্যবহারকারী ব্ল্যাকলিস্ট করতে সার্ভার সমস্যা'), 'error'); }
   };
 
   const handleRestoreAccount = async (user) => {
@@ -5700,7 +5700,7 @@ export default function App() {
     const userId = user.user_id || user.id;
 
     if (!userId) {
-      showToast('No user ID found for this record', 'error');
+      showToast(t('No user ID found for this record', 'इस रिकॉर्ड के लिए कोई उपयोगकर्ता आईडी नहीं मिली', 'এই রেকর্ডের জন্য কোনো ব্যবহারকারী আইডি পাওয়া যায়নি'), 'error');
       return;
     }
 
@@ -5719,7 +5719,7 @@ export default function App() {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
-              showToast('Lead restored to NEW');
+              showToast(t('Lead restored to NEW', 'लीड वापस नया की गई', 'লিড আবার নতুন করা হয়েছে'));
               fetchDbState();
               setBlacklistedUsers(prev => prev.filter(u => (u.user_id || u.id) !== userId));
             } else {
@@ -5738,14 +5738,14 @@ export default function App() {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
-              showToast('Account restored to pending review');
+              showToast(t('Account restored to pending review', 'खाता वापस समीक्षा के लिए बहाल किया गया', 'অ্যাকাউন্ট আবার পর্যালোচনার জন্য ফেরানো হয়েছে'));
               fetchDbState();
               setBlacklistedUsers(prev => prev.filter(u => (u.user_id || u.id) !== userId));
             } else {
               showToast(data.message || data.error || `Restore failed (${res.status})`, 'error');
             }
           }
-        } catch (e) { showToast('Server error restoring account', 'error'); }
+        } catch (e) { showToast(t('Server error restoring account', 'खाता बहाल करने में सर्वर त्रुटि', 'অ্যাকাউন্ট ফেরাতে সার্ভার সমস্যা'), 'error'); }
       },
       false,
       t('Yes, restore', 'हाँ, पुनर्स्थापित करें', 'হ্যাঁ, পুনরুদ্ধার করুন'),
@@ -5759,7 +5759,7 @@ export default function App() {
     const userId = user.user_id || user.id;
 
     if (!userId) {
-      showToast('No user ID found for this record', 'error');
+      showToast(t('No user ID found for this record', 'इस रिकॉर्ड के लिए कोई उपयोगकर्ता आईडी नहीं मिली', 'এই রেকর্ডের জন্য কোনো ব্যবহারকারী আইডি পাওয়া যায়নি'), 'error');
       return;
     }
 
@@ -5772,13 +5772,13 @@ export default function App() {
             const res = await fetch(`${API_BASE}/admin/partner-leads/${userId}`, { method: 'DELETE' });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
-              showToast('Lead deleted');
+              showToast(t('Lead deleted', 'लीड हटाई गई', 'লিড মুছে ফেলা হয়েছে'));
               fetchDbState();
               setBlacklistedUsers(prev => prev.filter(u => (u.user_id || u.id) !== userId));
             } else {
               showToast(data.message || data.error || `Delete failed (${res.status})`, 'error');
             }
-          } catch (e) { showToast('Server error deleting lead', 'error'); }
+          } catch (e) { showToast(t('Server error deleting lead', 'लीड हटाने में सर्वर त्रुटि', 'লিড মুছতে সার্ভার সমস্যা'), 'error'); }
         },
         true,
         t('Yes, delete', 'हाँ, हटाएं', 'হ্যাঁ, মুছে ফেলুন'),
@@ -5803,7 +5803,7 @@ export default function App() {
         if (refs === 0) {
           msg = (
             <span>
-              Permanently delete <strong>{user.name || 'this user'}</strong>? They have no orders, points or products. This cannot be undone.
+              {t('Permanently delete', 'क्या आप स्थायी रूप से हटाना चाहते हैं:', 'স্থায়ীভাবে মুছে ফেলতে চান:')} <strong>{user.name || t('this user', 'यह उपयोगकर्ता', 'এই ব্যবহারকারী')}</strong>? {t('They have no orders, points or products. This cannot be undone.', 'इनका कोई ऑर्डर, पॉइंट या उत्पाद नहीं है। इसे वापस नहीं लिया जा सकता।', 'তাঁর কোনো অর্ডার, পয়েন্ট বা পণ্য নেই। এটি আর ফেরত আনা যাবে না।')}
             </span>
           );
         } else {
@@ -5811,13 +5811,13 @@ export default function App() {
           const pointsCount = data.references_by_table?.points_ledger || 0;
           msg = (
             <span>
-              <strong>{user.name || 'this user'}</strong> has {orderCount} {plural(orderCount, 'order', 'orders')}, {pointsCount} {plural(pointsCount, 'points entry', 'points entries')} and other records. Their account will be released rather than deleted. Their history is kept, and they can register again from scratch with the same phone number.
+              <strong>{user.name || t('this user', 'यह उपयोगकर्ता', 'এই ব্যবহারকারী')}</strong> {t('has', 'के पास', 'এর')} {orderCount} {t(plural(orderCount, 'order', 'orders'), 'ऑर्डर', 'টি অর্ডার')}, {pointsCount} {t(plural(pointsCount, 'points entry', 'points entries'), 'पॉइंट्स एंट्री', 'টি পয়েন্ট এন্ট্রি')} {t('and other records. Their account will be released rather than deleted. Their history is kept, and they can register again from scratch with the same phone number.', 'और अन्य रिकॉर्ड हैं। इनका खाता हटाने के बजाय मुक्त कर दिया जाएगा। पुराना रिकॉर्ड बना रहेगा, और वे इसी फ़ोन नंबर से फिर से नया पंजीकरण कर सकते हैं।', 'এবং অন্যান্য রেকর্ড আছে। তাঁর অ্যাকাউন্ট মুছে ফেলার বদলে মুক্ত করা হবে। পুরনো ইতিহাস থাকবে, এবং তিনি একই ফোন নম্বরে নতুন করে রেজিস্ট্রেশন করতে পারবেন।')}
             </span>
           );
         }
         
         triggerConfirmModal(
-          'Remove Account',
+          t('Remove Account', 'खाता हटाएं', 'অ্যাকাউন্ট সরান'),
           msg,
           async () => {
             let delRes, delData;
@@ -5833,7 +5833,7 @@ export default function App() {
               delData = await delRes.json().catch(() => ({}));
             } catch (e) {
               console.error(e);
-              showToast('Server error removing account', 'error');
+              showToast(t('Server error removing account', 'खाता हटाने में सर्वर त्रुटि', 'অ্যাকাউন্ট সরাতে সার্ভার সমস্যা'), 'error');
               return;
             }
 
@@ -5850,7 +5850,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (e) {
-      showToast('Server error checking account references', 'error');
+      showToast(t('Server error checking account references', 'खाते के रिकॉर्ड जांचने में सर्वर त्रुटि', 'অ্যাকাউন্টের রেকর্ড যাচাই করতে সার্ভার সমস্যা'), 'error');
     }
   };
 
@@ -5863,12 +5863,12 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast(`Stockist status updated: ${action}`);
+        showToast(t(`Stockist status updated: ${action}`, `दुकानदार की स्थिति अपडेट हुई: ${action}`, `দোকানদারের অবস্থা আপডেট হয়েছে: ${action}`));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
-    } catch (e) { showToast('Error updating stockist', 'error'); }
+    } catch (e) { showToast(t('Error updating stockist', 'दुकानदार अपडेट करने में त्रुटि', 'দোকানদার আপডেট করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleFetchStockistCodCommission = async (stockistId) => {
@@ -5889,10 +5889,10 @@ export default function App() {
         body: JSON.stringify({ date })
       });
       if (res.ok) {
-        showToast('COD Commission marked as paid!');
+        showToast(t('COD Commission marked as paid!', 'COD कमीशन पेड चिह्नित किया गया!', 'COD কমিশন পরিশোধিত চিহ্নিত হয়েছে!'));
         handleFetchStockistCodCommission(stockistId);
       }
-    } catch (e) { showToast('Error marking COD paid', 'error'); }
+    } catch (e) { showToast(t('Error marking COD paid', 'COD पेड चिह्नित करने में त्रुटि', 'COD পরিশোধিত চিহ্নিত করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   
@@ -5917,7 +5917,7 @@ export default function App() {
         setKycApproveVendors([]);
       }
     } catch (e) {
-      showToast('Failed to load vendors', 'error');
+      showToast(t('Failed to load vendors', 'थोक विक्रेता लोड नहीं हो सके', 'পাইকারি বিক্রেতা লোড করা যায়নি'), 'error');
       setKycApproveVendors([]);
     }
   };
@@ -5944,7 +5944,7 @@ export default function App() {
       logApi('POST', '/admin/approve-kyc', payload, res.status, data);
 
       if (res.ok) {
-        showToast('Approved stockist successfully!');
+        showToast(t('Approved stockist successfully!', 'दुकानदार सफलतापूर्वक स्वीकृत हुआ!', 'দোকানদার সফলভাবে অনুমোদিত হয়েছেন!'));
         fetchDbState();
         fetchAnalytics();
         fetchSetupProgress();
@@ -5952,7 +5952,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Admin server error', 'error');
+      showToast(t('Admin server error', 'एडमिन सर्वर त्रुटि', 'অ্যাডমিন সার্ভার সমস্যা'), 'error');
     }
   };
 
@@ -5973,7 +5973,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error revealing ID', 'error');
+      showToast(t('Network error revealing ID', 'आईडी देखने में नेटवर्क त्रुटि', 'আইডি দেখতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6006,7 +6006,7 @@ export default function App() {
           docUrl = kyc.document_photo_url || u.document_photo_url;
         }
         if (!docUrl) {
-          showToast('No document uploaded for this stockist', 'error');
+          showToast(t('No document uploaded for this stockist', 'इस दुकानदार का कोई दस्तावेज़ अपलोड नहीं है', 'এই দোকানদারের কোনো নথি আপলোড করা হয়নি'), 'error');
           return;
         }
         const resolvedUrl = resolveImageUrl(docUrl);
@@ -6021,7 +6021,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error fetching document', 'error');
+      showToast(t('Network error fetching document', 'दस्तावेज़ लाने में नेटवर्क त्रुटि', 'নথি আনতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6045,13 +6045,13 @@ export default function App() {
       logApi('POST', '/admin/commission-rates', payload, res.status, data);
 
       if (res.ok) {
-        showToast('Commission rate updated!');
+        showToast(t('Commission rate updated!', 'कमीशन दर अपडेट हुई!', 'কমিশন হার আপডেট হয়েছে!'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error', 'error');
+      showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6067,32 +6067,32 @@ export default function App() {
       logApi('POST', '/admin/complete-redemption', payload, res.status, data);
 
       if (res.ok) {
-        showToast('Redemption sync logged in billing system successfully!');
+        showToast(t('Redemption sync logged in billing system successfully!', 'बिलिंग सिस्टम में रिडेम्पशन सिंक दर्ज हो गया!', 'বিলিং সিস্টেমে রিডেম্পশন সিঙ্ক নথিভুক্ত হয়েছে!'));
         fetchDbState();
 
       } else {
-        showToast('Failed to complete', 'error');
+        showToast(t('Failed to complete', 'पूरा करने में विफल', 'সম্পন্ন করা যায়নি'), 'error');
       }
     } catch (err) {
-      showToast('Network error', 'error');
+      showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleCreateVendor = () => {
     const name = adminNewVendor.trim();
     if (name.length < 2) {
-      showToast('Wholesaler name must be at least 2 characters.', 'error');
+      showToast(t('Wholesaler name must be at least 2 characters.', 'थोक विक्रेता का नाम कम से कम 2 अक्षरों का होना चाहिए।', 'পাইকারি বিক্রেতার নাম কমপক্ষে ২ অক্ষরের হতে হবে।'), 'error');
       return;
     }
     if (!selectedRegionId) {
-      showToast('Region is required.', 'error');
+      showToast(t('Region is required.', 'क्षेत्र आवश्यक है।', 'অঞ্চল প্রয়োজন।'), 'error');
       return;
     }
     const regionName = regions.find(r => r.id === selectedRegionId)?.name || selectedRegionId;
 
     triggerConfirmModal(
-      'Confirm Registration',
-      <>Register wholesaler <strong>{name}</strong> in region <strong>{regionName}</strong>?</>,
+      t('Confirm Registration', 'पंजीकरण की पुष्टि करें', 'নিবন্ধন নিশ্চিত করুন'),
+      <>{t('Register wholesaler', 'थोक विक्रेता पंजीकृत करें:', 'পাইকারি বিক্রেতা নিবন্ধন করবেন:')} <strong>{name}</strong> {t('in region', 'क्षेत्र में:', 'অঞ্চলে:')} <strong>{regionName}</strong>?</>,
       async () => {
         try {
           const payload = { name, regionId: selectedRegionId };
@@ -6104,7 +6104,7 @@ export default function App() {
           logApi('POST', '/admin/vendors', payload, res.status, data);
 
           if (res.ok) {
-            showToast(`Wholesaler ${name} registered!`);
+            showToast(t(`Wholesaler ${name} registered!`, `थोक विक्रेता ${name} पंजीकृत हो गए!`, `পাইকারি বিক্রেতা ${name} নিবন্ধিত হয়েছেন!`));
             setAdminNewVendor('');
             fetchAdminVendors(showInactiveVendorsRef.current);
             fetchDbState();
@@ -6113,7 +6113,7 @@ export default function App() {
             showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
           }
         } catch (err) {
-          showToast('Network error', 'error');
+          showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
         }
       },
       false,
@@ -6169,14 +6169,14 @@ export default function App() {
               showToast(data.message || data.error || `Request failed (${res.status})`, 'error');
             }
           } catch (err) {
-            showToast('Network error', 'error');
+            showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
           }
         },
         false,
         t('Yes, deactivate', 'हाँ, निष्क्रिय करें', 'হ্যাঁ, নিষ্ক্রিয় করুন'),
         t('Cancel', 'रद्द करें', 'বাতিল করুন')
       );
-    } catch (e) { showToast('Error checking references', 'error'); }
+    } catch (e) { showToast(t('Error checking references', 'रिकॉर्ड जांचने में त्रुटि', 'রেকর্ড যাচাই করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleRemoveVendor = async (vendor) => {
@@ -6205,7 +6205,7 @@ export default function App() {
                 showToast(data.message || data.error || 'Delete failed', 'error');
               }
             } catch (err) {
-              showToast('Network error', 'error');
+              showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
             }
           },
           true,
@@ -6227,7 +6227,7 @@ export default function App() {
           null
         );
       }
-    } catch (e) { showToast('Error checking references', 'error'); }
+    } catch (e) { showToast(t('Error checking references', 'रिकॉर्ड जांचने में त्रुटि', 'রেকর্ড যাচাই করতে সমস্যা হয়েছে'), 'error'); }
   };
 
   const handleReactivateVendor = async (vendor) => {
@@ -6254,7 +6254,7 @@ export default function App() {
             showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
           }
         } catch (err) {
-          showToast('Network error', 'error');
+          showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
         }
       },
       false,
@@ -6265,7 +6265,7 @@ export default function App() {
 
   const handleEditVendorSave = async () => {
     if (editingVendorName.trim().length < 2) {
-      showToast('Wholesaler name must be at least 2 characters.', 'error');
+      showToast(t('Wholesaler name must be at least 2 characters.', 'थोक विक्रेता का नाम कम से कम 2 अक्षरों का होना चाहिए।', 'পাইকারি বিক্রেতার নাম কমপক্ষে ২ অক্ষরের হতে হবে।'), 'error');
       return;
     }
     if (!editingVendorRegionId) {
@@ -6293,7 +6293,7 @@ export default function App() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          showToast('Wholesaler updated successfully.');
+          showToast(t('Wholesaler updated successfully.', 'थोक विक्रेता विवरण सफलतापूर्वक अपडेट हुआ।', 'পাইকারি বিক্রেতার তথ্য সফলভাবে আপডেট হয়েছে।'));
           setEditingVendor(null);
           fetchAdminVendors(showInactiveVendorsRef.current);
           fetchDbState();
@@ -6302,7 +6302,7 @@ export default function App() {
           showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
         }
       } catch (err) {
-        showToast('Network error', 'error');
+        showToast(t('Network error', 'नेटवर्क त्रुटि', 'নেটওয়ার্ক সমস্যা'), 'error');
       }
     };
 
@@ -6312,17 +6312,17 @@ export default function App() {
         const { reference_count } = await refRes.json().catch(() => ({}));
         if (reference_count > 0) {
           triggerConfirmModal(
-            'Confirm Region Change',
-            <><strong>{editingVendor.name}</strong> is assigned to <strong>{reference_count}</strong> {plural(reference_count, 'stockist', 'stockists')}. Are you sure you want to change its region?</>,
+            t('Confirm Region Change', 'क्षेत्र बदलने की पुष्टि करें', 'অঞ্চল পরিবর্তন নিশ্চিত করুন'),
+            <><strong>{editingVendor.name}</strong> {t('is assigned to', 'जुड़ा हुआ है', 'যুক্ত আছে')} <strong>{reference_count}</strong> {t(plural(reference_count, 'stockist', 'stockists'), 'दुकानों से', 'টি দোকানের সাথে')}. {t('Are you sure you want to change its region?', 'क्या आप वाकई इसका क्षेत्र बदलना चाहते हैं?', 'আপনি কি সত্যিই এর অঞ্চল পরিবর্তন করতে চান?')}</>,
             executeSave,
             false,
-            'Yes, Change Region',
-            'Cancel'
+            t('Yes, Change Region', 'हाँ, क्षेत्र बदलें', 'হ্যাঁ, অঞ্চল বদলান'),
+            t('Cancel', 'रद्द करें', 'বাতিল করুন')
           );
           return;
         }
       } catch (err) {
-        showToast('Error checking references', 'error');
+        showToast(t('Error checking references', 'रिकॉर्ड जांचने में त्रुटि', 'রেকর্ড যাচাই করতে সমস্যা হয়েছে'), 'error');
         return;
       }
     }
@@ -6341,13 +6341,13 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', '/admin/stockist-commission-rates', payload, res.status, data);
       if (res.ok) {
-        showToast('Shop commission override updated successfully!');
+        showToast(t('Shop commission override updated successfully!', 'दुकान कमीशन ओवरराइड सफलतापूर्वक अपडेट हुआ!', 'দোকানের কমিশন ওভাররাইড সফলভাবে আপডেট হয়েছে!'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error saving override', 'error');
+      showToast(t('Network error saving override', 'ओवरराइड सहेजने में नेटवर्क त्रुटि', 'ওভাররাইড সংরক্ষণে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6362,13 +6362,13 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', '/admin/points-earn-config', payload, res.status, data);
       if (res.ok) {
-        showToast('Points earn config updated successfully!');
+        showToast(t('Points earn config updated successfully!', 'पॉइंट्स कमाई सेटिंग सफलतापूर्वक अपडेट हुई!', 'পয়েন্ট আয়ের সেটিং সফলভাবে আপডেট হয়েছে!'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error saving points config', 'error');
+      showToast(t('Network error saving points config', 'पॉइंट्स सेटिंग सहेजने में नेटवर्क त्रुटि', 'পয়েন্ট সেটিং সংরক্ষণে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6383,13 +6383,13 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', '/admin/stockist-vendors', payload, res.status, data);
       if (res.ok) {
-        showToast('Wholesaler approved and assigned to shop!');
+        showToast(t('Wholesaler approved and assigned to shop!', 'थोक विक्रेता स्वीकृत होकर दुकान से जुड़ गए!', 'পাইকারি বিক্রেতা অনুমোদিত হয়ে দোকানের সাথে যুক্ত হয়েছেন!'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error assigning wholesaler', 'error');
+      showToast(t('Network error assigning wholesaler', 'थोक विक्रेता जोड़ने में नेटवर्क त्रुटि', 'পাইকারি বিক্রেতা যুক্ত করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6402,13 +6402,13 @@ export default function App() {
       const data = await res.json().catch(() => ({}));
       logApi('POST', `/admin/anomalies/${anomalyId}/flag`, null, res.status, data);
       if (res.ok) {
-        showToast('Stockist account flagged for review.');
+        showToast(t('Stockist account flagged for review.', 'दुकानदार खाता समीक्षा के लिए चिह्नित किया गया।', 'দোকানদারের অ্যাকাউন্ট পর্যালোচনার জন্য চিহ্নিত হয়েছে।'));
         fetchDbState();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error flagging anomaly', 'error');
+      showToast(t('Network error flagging anomaly', 'विसंगति चिह्नित करने में नेटवर्क त्रुटि', 'অসঙ্গতি চিহ্নিত করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6421,7 +6421,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Switched to delivery! Payouts updated.');
+        showToast(t('Switched to delivery! Payouts updated.', 'डिलीवरी में बदला गया! भुगतान अपडेट हो गए।', 'ডেলিভারিতে পরিবর্তন করা হয়েছে! পেআউট আপডেট হয়েছে।'));
         if (checkoutResult) {
           setCheckoutResult(prev => {
             const updatedOrders = prev.orders.map(o => o.id === orderId ? data.order : o);
@@ -6433,7 +6433,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Fulfillment service error', 'error');
+      showToast(t('Fulfillment service error', 'पूर्ति सेवा में त्रुटि', 'ডেলিভারি পরিষেবায় সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -6445,7 +6445,7 @@ export default function App() {
         body: JSON.stringify({ pickupSlot: slot })
       });
       if (res.ok) {
-        showToast('Pickup slot confirmed!');
+        showToast(t('Pickup slot confirmed!', 'पिकअप समय की पुष्टि हो गई!', 'পিকআপের সময় নিশ্চিত হয়েছে!'));
         if (checkoutResult) {
           const data = await res.json().catch(() => ({}));
           setCheckoutResult(prev => {
@@ -6459,7 +6459,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Fulfillment service error', 'error');
+      showToast(t('Fulfillment service error', 'पूर्ति सेवा में त्रुटि', 'ডেলিভারি পরিষেবায় সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -6500,7 +6500,7 @@ export default function App() {
         showToast(data.error || data.message || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error submitting feedback', 'error');
+      showToast(t('Network error submitting feedback', 'प्रतिक्रिया भेजने में नेटवर्क त्रुटि', 'মতামত পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -6508,14 +6508,14 @@ export default function App() {
     try {
       const targetStockist = customerStockists.find(s => s.id === order.stockist_id);
       if (!targetStockist) {
-        showToast('Store is no longer active in your area', 'error');
+        showToast(t('Store is no longer active in your area', 'यह दुकान अब आपके क्षेत्र में सक्रिय नहीं है', 'এই দোকানটি এখন আর আপনার এলাকায় সক্রিয় নেই'), 'error');
         return;
       }
       setSelectedStockist(targetStockist);
       
       const res = await fetch(`${API_BASE}/products?regionId=${currentUser.region_id}&stockistId=${targetStockist.id}&customer=true`);
       if (!res.ok) {
-        showToast('Failed to load store products', 'error');
+        showToast(t('Failed to load store products', 'दुकान का सामान लोड नहीं हो सका', 'দোকানের পণ্য লোড করা যায়নি'), 'error');
         return;
       }
       const currentProds = await res.json().catch(() => ({}));
@@ -6542,7 +6542,7 @@ export default function App() {
       });
       
       if (newCart.length === 0) {
-        showToast('All items from this past order are out of stock', 'error');
+        showToast(t('All items from this past order are out of stock', 'इस पुराने ऑर्डर का सारा सामान अभी खत्म है', 'এই পুরনো অর্ডারের সব জিনিস এখন শেষ'), 'error');
         return;
       }
       
@@ -6554,12 +6554,12 @@ export default function App() {
       });
       setCustomerAppTab('store');
       if (omittedCount > 0) {
-        showToast(`Cart refilled! Omitted ${omittedCount} out-of-stock items.`, 'warning');
+        showToast(t(`Cart refilled! Omitted ${omittedCount} out-of-stock items.`, `कार्ट फिर से भर गया! स्टॉक से बाहर ${omittedCount} आइटम छोड़े गए।`, `কার্ট আবার ভরা হয়েছে! স্টকে না থাকা ${omittedCount}টি জিনিস বাদ দেওয়া হয়েছে।`), 'warning');
       } else {
-        showToast('Cart refilled with past order items!', 'success');
+        showToast(t('Cart refilled with past order items!', 'पुराने ऑर्डर का सामान कार्ट में जुड़ गया!', 'পুরনো অর্ডারের জিনিস কার্টে যোগ হয়েছে!'), 'success');
       }
     } catch (err) {
-      showToast('Reorder failed', 'error');
+      showToast(t('Reorder failed', 'दोबारा ऑर्डर नहीं हो सका', 'পুনরায় অর্ডার করা যায়নি'), 'error');
     }
   };
 
@@ -6569,15 +6569,15 @@ export default function App() {
       return;
     }
     if (!newProdPrice || !newProdInitialStock) {
-      showToast('Please fill all required product fields', 'error');
+      showToast(t('Please fill all required product fields', 'कृपया उत्पाद के सभी ज़रूरी विवरण भरें', 'দয়া করে পণ্যের সব প্রয়োজনীয় তথ্য দিন'), 'error');
       return;
     }
     if (!newProdBillFile) {
-      showToast("New SKUs require a bill photo. Please select a photo.", 'error');
+      showToast(t("New SKUs require a bill photo. Please select a photo.", "नए उत्पाद के लिए बिल फोटो ज़रूरी है। कृपया फोटो चुनें।", "নতুন পণ্যের জন্য বিলের ছবি প্রয়োজন। দয়া করে ছবি বেছে নিন।"), 'error');
       return;
     }
     if (newProdBillFile.size > 8 * 1024 * 1024) {
-      showToast("Bill photo exceeds 8 MB limit.", 'error');
+      showToast(t("Bill photo exceeds 8 MB limit.", "बिल फोटो 8 MB सीमा से बड़ी है।", "বিলের ছবি ৮ MB সীমার বেশি।"), 'error');
       return;
     }
 
@@ -6652,7 +6652,7 @@ export default function App() {
               }
             })
             .catch(err => {
-              showToast('Product saved, but the list could not refresh. Pull to refresh.', 'warning', {
+              showToast(t('Product saved, but the list could not refresh. Pull to refresh.', 'उत्पाद सहेजा गया, लेकिन सूची रीफ़्रेश नहीं हुई। नीचे खींचकर रीफ़्रेश करें।', 'পণ্য সংরক্ষিত হয়েছে, কিন্তু তালিকা আপডেট হয়নি। নিচে টেনে রিফ্রেশ করুন।'), 'warning', {
                 label: 'Retry',
                 onClick: doRefresh
               });
@@ -6663,7 +6663,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error adding product', 'error');
+      showToast(t('Error adding product', 'उत्पाद जोड़ने में त्रुटि', 'পণ্য যোগ করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -6696,7 +6696,7 @@ export default function App() {
             }
           }
         } catch (e) {
-          showToast('Server error deleting product', 'error');
+          showToast(t('Server error deleting product', 'उत्पाद हटाने में सर्वर त्रुटि', 'পণ্য মুছতে সার্ভার সমস্যা'), 'error');
         }
       },
       true,
@@ -6718,27 +6718,27 @@ export default function App() {
 
   const handleSaveEditProduct = async () => {
     if (!editProdName.trim() || !editProdPrice.trim() || !editProdCostPrice.trim()) {
-      showToast('All fields are required', 'error');
+      showToast(t('All fields are required', 'सभी फ़ील्ड आवश्यक हैं', 'সব ঘর পূরণ করা প্রয়োজন'), 'error');
       return;
     }
     const priceNum = parseFloat(editProdPrice);
     const costNum = parseFloat(editProdCostPrice);
     if (priceNum <= 0) {
-      showToast('Price must be greater than 0', 'error');
+      showToast(t('Price must be greater than 0', 'कीमत 0 से अधिक होनी चाहिए', 'দাম ০-এর বেশি হতে হবে'), 'error');
       return;
     }
     if (costNum < 0 || costNum > priceNum) {
-      showToast('Cost price must be between 0 and selling price', 'error');
+      showToast(t('Cost price must be between 0 and selling price', 'लागत मूल्य 0 और विक्रय मूल्य के बीच होना चाहिए', 'ক্রয়মূল্য ০ ও বিক্রয়মূল্যের মধ্যে হতে হবে'), 'error');
       return;
     }
 
     const priceChanged = Math.abs(priceNum - editingProduct.price) > 0.001 || Math.abs(costNum - editingProduct.cost_price) > 0.001;
     if (priceChanged && !editProdBillFile) {
-      showToast('Price change detected. A new bill photo is required.', 'error');
+      showToast(t('Price change detected. A new bill photo is required.', 'कीमत में बदलाव मिला। नया बिल फोटो ज़रूरी है।', 'দামের পরিবর্তন হয়েছে। নতুন বিলের ছবি প্রয়োজন।'), 'error');
       return;
     }
     if (editProdBillFile && editProdBillFile.size > 8 * 1024 * 1024) {
-      showToast('Bill photo exceeds 8 MB limit.', 'error');
+      showToast(t('Bill photo exceeds 8 MB limit.', 'बिल फोटो 8 MB सीमा से बड़ी है।', 'বিলের ছবি ৮ MB সীমার বেশি।'), 'error');
       return;
     }
 
@@ -6758,7 +6758,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Product updated successfully!', 'success');
+        showToast(t('Product updated successfully!', 'उत्पाद सफलतापूर्वक अपडेट हुआ!', 'পণ্য সফলভাবে আপডেট হয়েছে!'), 'success');
         setEditingProduct(null);
         setEditProdBillFile(null);
         setEditProdImageFile(null);
@@ -6769,13 +6769,13 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error updating product', 'error');
+      showToast(t('Network error updating product', 'उत्पाद अपडेट करने में नेटवर्क त्रुटि', 'পণ্য আপডেট করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleVerifyBill = async (bill) => {
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     
@@ -6789,12 +6789,12 @@ export default function App() {
       data = await res.json().catch(() => ({}));
     } catch (e) {
       console.error(e);
-      showToast('Network error verifying bill', 'error');
+      showToast(t('Network error verifying bill', 'बिल सत्यापित करने में नेटवर्क त्रुटि', 'বিল যাচাই করতে নেটওয়ার্ক সমস্যা'), 'error');
       return;
     }
 
     if (res.ok) {
-      showToast('Bill verified successfully', 'success');
+      showToast(t('Bill verified successfully', 'बिल सफलतापूर्वक सत्यापित हुआ', 'বিল সফলভাবে যাচাই হয়েছে'), 'success');
       fetchDbState();
     } else {
       showToast(data.error || `Verify failed (${res.status})`, 'error');
@@ -6804,11 +6804,11 @@ export default function App() {
   const handleRejectBill = async () => {
     if (!rejectingBill) return;
     if (!currentUser?.id) {
-      showToast('Admin session invalid', 'error');
+      showToast(t('Admin session invalid', 'एडमिन सत्र अमान्य है', 'অ্যাডমিন সেশন অবৈধ'), 'error');
       return;
     }
     if (!rejectReasonText || rejectReasonText.trim().length < 5) {
-      showToast('Reason must be at least 5 characters', 'error');
+      showToast(t('Reason must be at least 5 characters', 'कारण कम से कम 5 अक्षरों का होना चाहिए', 'কারণ কমপক্ষে ৫ অক্ষরের হতে হবে'), 'error');
       return;
     }
 
@@ -6822,12 +6822,12 @@ export default function App() {
       data = await res.json().catch(() => ({}));
     } catch (e) {
       console.error(e);
-      showToast('Network error rejecting bill', 'error');
+      showToast(t('Network error rejecting bill', 'बिल अस्वीकार करने में नेटवर्क त्रुटि', 'বিল বাতিল করতে নেটওয়ার্ক সমস্যা'), 'error');
       return;
     }
 
     if (res.ok) {
-      showToast('Bill rejected successfully', 'success');
+      showToast(t('Bill rejected successfully', 'बिल सफलतापूर्वक अस्वीकृत हुआ', 'বিল সফলভাবে বাতিল হয়েছে'), 'success');
       setShowRejectBillModal(false);
       setRejectingBill(null);
       setRejectReasonText('');
@@ -6862,7 +6862,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error fetching signed URL', 'error');
+      showToast(t('Error fetching signed URL', 'फोटो लिंक लाने में त्रुटि', 'ছবির লিঙ্ক আনতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -6885,7 +6885,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Pickup PIN verified! Order completed.', 'success');
+        showToast(t('Pickup PIN verified! Order completed.', 'पिकअप PIN सत्यापित! ऑर्डर पूरा हुआ।', 'পিকআপ PIN যাচাই হয়েছে! অর্ডার সম্পন্ন হয়েছে।'), 'success');
         setEnteredPins(prev => ({ ...prev, [orderId]: '' }));
         setHandoverPaymentMethods(prev => {
           const next = { ...prev };
@@ -6905,7 +6905,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('PIN verification error', 'error');
+      showToast(t('PIN verification error', 'PIN सत्यापन त्रुटि', 'PIN যাচাইয়ে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -6926,7 +6926,7 @@ export default function App() {
   // CSV Exporter for billing sync
   const exportRedemptionsCsv = () => {
     if (pendingRedemptions.length === 0) {
-      showToast('No redemptions to export', 'error');
+      showToast(t('No redemptions to export', 'एक्सपोर्ट करने के लिए कोई रिडेम्पशन नहीं है', 'এক্সপোর্ট করার জন্য কোনো রিডেম্পশন নেই'), 'error');
       return;
     }
     const headers = 'ID,Timestamp,Customer Name,Customer Phone,Amount,Status,Redemption Type\n';
@@ -6940,7 +6940,7 @@ export default function App() {
     a.setAttribute('href', url);
     a.setAttribute('download', `ISP_Redemptions_${new Date().toISOString().substring(0,10)}.csv`);
     a.click();
-    showToast('CSV export downloaded!');
+    showToast(t('CSV export downloaded!', 'CSV फ़ाइल डाउनलोड हो गई!', 'CSV ফাইল ডাউনলোড হয়েছে!'));
   };
 
   // Toggle offline simulator
@@ -6948,13 +6948,13 @@ export default function App() {
     if (offlineMode) {
       // Sync queue when coming back online
       setOfflineMode(false);
-      showToast('Connected to network. Syncing queued tasks...', 'info');
+      showToast(t('Connected to network. Syncing queued tasks...', 'नेटवर्क जुड़ गया। कतार में रखे काम सिंक हो रहे हैं...', 'নেটওয়ার্ক যুক্ত হয়েছে। জমা রাখা কাজ সিঙ্ক হচ্ছে...'), 'info');
       setTimeout(() => {
         handleSyncOfflineQueue();
       }, 800);
     } else {
       setOfflineMode(true);
-      showToast('Disconnected from network. Actions will be queued.', 'warning');
+      showToast(t('Disconnected from network. Actions will be queued.', 'नेटवर्क टूट गया। काम फ़ोन में सेव होते रहेंगे।', 'নেটওয়ার্ক বিচ্ছিন্ন হয়েছে। কাজগুলি ফোনে জমা থাকবে।'), 'warning');
     }
   };
 
@@ -6973,7 +6973,8 @@ export default function App() {
           <label className="input-label">{t('Email Address', 'ईमेल पता', 'ইমেল ঠিকানা')}</label>
           <input 
             type="email" 
-            placeholder="example@beniffy.com" 
+            // i18n-ignore: Email format placeholder
+            placeholder="example@beniffy.com"  
             className="text-input" 
             value={addEmailInput}
             onChange={e => setAddEmailInput(e.target.value.trim().toLowerCase())}
@@ -6983,7 +6984,7 @@ export default function App() {
           className="btn" 
           onClick={async () => {
             if (!addEmailInput) {
-              showToast('Please enter a valid email address', 'error');
+              showToast(t('Please enter a valid email address', 'कृपया सही ईमेल पता दर्ज करें', 'দয়া করে সঠিক ইমেল ঠিকানা লিখুন'), 'error');
               return;
             }
             try {
@@ -6994,14 +6995,14 @@ export default function App() {
               });
               const data = await res.json();
               if (res.ok) {
-                showToast('Email updated successfully!');
+                showToast(t('Email updated successfully!', 'ईमेल सफलतापूर्वक अपडेट हुआ!', 'ইমেল সফলভাবে আপডেট হয়েছে!'));
                 setCurrentUser({ ...currentUser, email: addEmailInput });
                 localStorage.setItem('currentUser', JSON.stringify({ ...currentUser, email: addEmailInput }));
               } else {
                 showToast(data.error || 'Failed to update email', 'error');
               }
             } catch (err) {
-              showToast('Network error while updating email', 'error');
+              showToast(t('Network error while updating email', 'ईमेल अपडेट करने में नेटवर्क त्रुटि', 'ইমেল আপডেট করতে নেটওয়ার্ক সমস্যা'), 'error');
             }
           }}
         >
@@ -7015,7 +7016,7 @@ export default function App() {
 
   const handlePartnerSubmit = async () => {
     if (!partnerName.trim() || !partnerPhone.trim()) {
-      showToast('Name and phone are required', 'error');
+      showToast(t('Name and phone are required', 'नाम और फ़ोन नंबर आवश्यक हैं', 'নাম ও ফোন নম্বর প্রয়োজন'), 'error');
       return;
     }
     if (!partnerPhone || partnerPhone.length !== 10 || !/^[6-9]\d{9}$/.test(partnerPhone)) {
@@ -7023,7 +7024,7 @@ export default function App() {
       return;
     }
     if (!partnerServiceTypes || partnerServiceTypes.length === 0) {
-      showToast('At least one service type is required', 'error');
+      showToast(t('At least one service type is required', 'कम से कम एक सेवा प्रकार चुनना आवश्यक है', 'কমপক্ষে একটি পরিষেবার ধরন নির্বাচন করা প্রয়োজন'), 'error');
       return;
     }
     try {
@@ -7041,7 +7042,7 @@ export default function App() {
         })
       });
       if (res.ok) {
-        showToast("Thanks. We'll contact you soon.", "success");
+        showToast(t("Thanks. We'll contact you soon.", "धन्यवाद। हम जल्द आपसे संपर्क करेंगे।", "ধন্যবাদ। আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব।"), "success");
         setPartnerName('');
         setPartnerContactName('');
         setPartnerPhone('');
@@ -7055,7 +7056,7 @@ export default function App() {
         showToast(errData.error || 'Failed to submit details', 'error');
       }
     } catch (e) {
-      showToast('Network error submitting details', 'error');
+      showToast(t('Network error submitting details', 'विवरण भेजने में नेटवर्क त्रुटि', 'তথ্য পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7227,7 +7228,7 @@ export default function App() {
 
   const handlePartnerEmailLogin = async () => {
     if (!partnerLoginEmail || !partnerLoginPassword) {
-      showToast('Email and password required', 'error');
+      showToast(t('Email and password required', 'ईमेल और पासवर्ड आवश्यक हैं', 'ইমেল ও পাসওয়ার্ড প্রয়োজন'), 'error');
       return;
     }
     try {
@@ -7246,18 +7247,18 @@ export default function App() {
         setActiveRole('partner');
         setPartnerAppTab('dashboard');
         loadPartnerAppData(data.session_token);
-        showToast('Logged in successfully!', 'success');
+        showToast(t('Logged in successfully!', 'सफलतापूर्वक लॉग इन हो गए!', 'সফলভাবে লগ ইন হয়েছে!'), 'success');
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error during login', 'error');
+      showToast(t('Network error during login', 'लॉगिन के दौरान नेटवर्क त्रुटि', 'লগইনের সময় নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handlePartnerForgotPassword = async () => {
     if (!partnerForgotEmail) {
-      showToast('Please enter your email', 'error');
+      showToast(t('Please enter your email', 'कृपया अपना ईमेल दर्ज करें', 'দয়া করে আপনার ইমেল লিখুন'), 'error');
       return;
     }
     try {
@@ -7266,10 +7267,10 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: partnerForgotEmail })
       });
-      showToast('If your email is registered, a reset link has been sent.', 'success');
+      showToast(t('If your email is registered, a reset link has been sent.', 'यदि आपका ईमेल पंजीकृत है, तो रीसेट लिंक भेज दिया गया है।', 'আপনার ইমেল নিবন্ধিত থাকলে, রিসেট লিঙ্ক পাঠানো হয়েছে।'), 'success');
       setShowPartnerForgotForm(false);
     } catch (err) {
-      showToast('Error requesting password reset', 'error');
+      showToast(t('Error requesting password reset', 'पासवर्ड रीसेट अनुरोध में त्रुटि', 'পাসওয়ার্ড রিসেটের অনুরোধে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -7292,7 +7293,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error sending OTP', 'error');
+      showToast(t('Network error sending OTP', 'OTP भेजने में नेटवर्क त्रुटि', 'OTP পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7316,7 +7317,7 @@ export default function App() {
           setSetupPassword('');
           setSetupConfirmPassword('');
           setShowFirstTimeSetupFlow(true);
-          showToast('Please complete account setup', 'info');
+          showToast(t('Please complete account setup', 'कृपया खाता सेटअप पूरा करें', 'দয়া করে অ্যাকাউন্ট সেটআপ সম্পূর্ণ করুন'), 'info');
         } else if (data.session_token || data.token) {
           const sToken = data.session_token || data.token;
           localStorage.setItem('beniffy_partner_session', sToken);
@@ -7332,7 +7333,7 @@ export default function App() {
           setActiveRole('partner');
           setPartnerAppTab('dashboard');
           loadPartnerAppData(sToken);
-          showToast('Logged in successfully!', 'success');
+          showToast(t('Logged in successfully!', 'सफलतापूर्वक लॉग इन हो गए!', 'সফলভাবে লগ ইন হয়েছে!'), 'success');
         }
       } else {
         const errText = data.error || data.message || '';
@@ -7363,7 +7364,7 @@ export default function App() {
         }
       }
     } catch (err) {
-      showToast('Network error verifying OTP', 'error');
+      showToast(t('Network error verifying OTP', 'OTP सत्यापित करने में नेटवर्क त्रुटि', 'OTP যাচাই করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7425,11 +7426,11 @@ export default function App() {
 
   const handlePartnerResetPasswordLanding = async () => {
     if (!partnerNewPasswordLanding) {
-      showToast('Please enter a new password', 'error');
+      showToast(t('Please enter a new password', 'कृपया नया पासवर्ड दर्ज करें', 'দয়া করে নতুন পাসওয়ার্ড লিখুন'), 'error');
       return;
     }
     if (partnerNewPasswordLanding !== partnerConfirmPasswordLanding) {
-      showToast('Passwords do not match', 'error');
+      showToast(t('Passwords do not match', 'पासवर्ड मेल नहीं खाते', 'পাসওয়ার্ড মিলছে না'), 'error');
       return;
     }
     try {
@@ -7440,14 +7441,14 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Password reset successfully. Please log in.', 'success');
+        showToast(t('Password reset successfully. Please log in.', 'पासवर्ड सफलतापूर्वक बदल गया। कृपया लॉग इन करें।', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। দয়া করে লগ ইন করুন।'), 'success');
         setPartnerResetToken('');
         setShowPartnerLogin(true);
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error resetting password', 'error');
+      showToast(t('Error resetting password', 'पासवर्ड रीसेट करने में त्रुटि', 'পাসওয়ার্ড রিসেট করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -7458,7 +7459,7 @@ export default function App() {
     clearSession();
     setPartnerData(null);
     setActiveRole('marketing');
-    showToast('Logged out of partner account.', 'info');
+    showToast(t('Logged out of partner account.', 'पार्टनर खाते से लॉग आउट हो गए।', 'পার্টনার অ্যাকাউন্ট থেকে লগ আউট হয়েছে।'), 'info');
   };
 
   const handlePartnerLogout = () => {
@@ -7482,7 +7483,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast(`Redemption for ${selectedFulfillItem.customer_name} marked as fulfilled!`, 'success');
+        showToast(t(`Redemption for ${selectedFulfillItem.customer_name} marked as fulfilled!`, `${selectedFulfillItem.customer_name} का रिडेम्पशन पूरा चिह्नित किया गया!`, `${selectedFulfillItem.customer_name}-এর রিডেম্পশন সম্পন্ন চিহ্নিত হয়েছে!`), 'success');
         setShowFulfillModal(false);
         setSelectedFulfillItem(null);
         setFulfillNotes('');
@@ -7493,14 +7494,14 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error fulfilling redemption', 'error');
+      showToast(t('Network error fulfilling redemption', 'रिडेम्पशन पूरा करने में नेटवर्क त्रुटि', 'রিডেম্পশন সম্পন্ন করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleDisputeRedemption = async () => {
     if (!selectedDisputeItem) return;
     if (!disputeReasonText || disputeReasonText.trim().length < 10) {
-      showToast('Dispute reason must be at least 10 characters', 'error');
+      showToast(t('Dispute reason must be at least 10 characters', 'विवाद का कारण कम से कम 10 अक्षरों का होना चाहिए', 'বিরোধের কারণ কমপক্ষে ১০ অক্ষরের হতে হবে'), 'error');
       return;
     }
     try {
@@ -7514,7 +7515,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Dispute submitted to admin.', 'success');
+        showToast(t('Dispute submitted to admin.', 'विवाद एडमिन को भेज दिया गया।', 'বিরোধ অ্যাডমিনের কাছে পাঠানো হয়েছে।'), 'success');
         setShowDisputeModal(false);
         setSelectedDisputeItem(null);
         setDisputeReasonText('');
@@ -7525,7 +7526,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error submitting dispute', 'error');
+      showToast(t('Network error submitting dispute', 'विवाद भेजने में नेटवर्क त्रुटि', 'বিরোধ পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7595,19 +7596,19 @@ export default function App() {
   const handleSavePackage = async () => {
     setPkgSubmitted(true);
     if (!pkgName.trim() || !pkgFaceValue) {
-      showToast('Package name and face value are required', 'error');
+      showToast(t('Package name and face value are required', 'पैकेज का नाम और अंकित मूल्य आवश्यक हैं', 'প্যাকেজের নাম ও ফেস ভ্যালু প্রয়োজন'), 'error');
       return;
     }
     if (pkgCostToPartner === '' || pkgCostToPartner === undefined || pkgCostToPartner === null) {
-      showToast('Cost to Partner is required', 'error');
+      showToast(t('Cost to Partner is required', 'पार्टनर लागत आवश्यक है', 'পার্টনারের খরচ প্রয়োজন'), 'error');
       return;
     }
     if (Number(pkgCostToPartner) >= Number(pkgFaceValue)) {
-      showToast('Cost to Partner must be less than Face Value', 'error');
+      showToast(t('Cost to Partner must be less than Face Value', 'पार्टनर लागत अंकित मूल्य से कम होनी चाहिए', 'পার্টনারের খরচ ফেস ভ্যালুর চেয়ে কম হতে হবে'), 'error');
       return;
     }
     if (!pkgDurationDays || Number(pkgDurationDays) <= 0) {
-      showToast('Duration is required (minimum 1 day)', 'error');
+      showToast(t('Duration is required (minimum 1 day)', 'अवधि आवश्यक है (कम से कम 1 दिन)', 'সময়কাল প্রয়োজন (কমপক্ষে ১ দিন)'), 'error');
       return;
     }
     const payload = {
@@ -7643,7 +7644,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error saving package', 'error');
+      showToast(t('Network error saving package', 'पैकेज सहेजने में नेटवर्क त्रुटि', 'প্যাকেজ সংরক্ষণে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7655,14 +7656,14 @@ export default function App() {
         headers: { Authorization: `Bearer ${partnerSessionToken}` }
       });
       if (res.ok) {
-        showToast(`Package ${pkg.is_active ? 'deactivated' : 'reactivated'}!`, 'success');
+        showToast(t(`Package ${pkg.is_active ? 'deactivated' : 'reactivated'}!`, `पैकेज ${pkg.is_active ? 'निष्क्रिय हुआ' : 'पुनः सक्रिय हुआ'}!`, `প্যাকেজ ${pkg.is_active ? 'নিষ্ক্রিয় হয়েছে' : 'পুনরায় সক্রিয় হয়েছে'}!`), 'success');
         fetchPartnerPackages();
       } else {
         const data = await res.json().catch(() => ({}));
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Error updating package status', 'error');
+      showToast(t('Error updating package status', 'पैकेज स्थिति अपडेट करने में त्रुटि', 'প্যাকেজের অবস্থা আপডেট করতে সমস্যা হয়েছে'), 'error');
     }
   };
 
@@ -7693,7 +7694,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${res.status})`, 'error');
       }
     } catch (err) {
-      showToast('Network error adding region', 'error');
+      showToast(t('Network error adding region', 'क्षेत्र जोड़ने में नेटवर्क त्रुटि', 'অঞ্চল যোগ করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7709,7 +7710,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Region deactivated!', 'success');
+        showToast(t('Region deactivated!', 'क्षेत्र निष्क्रिय किया गया!', 'অঞ্চল নিষ্ক্রিয় হয়েছে!'), 'success');
         setDeactWarnModal(false);
         fetchPartnerRegions();
       } else if (res.status === 400 && data.requires_confirmation) {
@@ -7720,7 +7721,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error deactivating region', 'error');
+      showToast(t('Network error deactivating region', 'क्षेत्र निष्क्रिय करने में नेटवर्क त्रुटि', 'অঞ্চল নিষ্ক্রিয় করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7731,14 +7732,14 @@ export default function App() {
         headers: { Authorization: `Bearer ${partnerSessionToken}` }
       });
       if (res.ok) {
-        showToast('Region reactivated!', 'success');
+        showToast(t('Region reactivated!', 'क्षेत्र पुनः सक्रिय किया गया!', 'অঞ্চল পুনরায় সক্রিয় হয়েছে!'), 'success');
         fetchPartnerRegions();
       } else {
         const data = await res.json().catch(() => ({}));
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error reactivating region', 'error');
+      showToast(t('Network error reactivating region', 'क्षेत्र पुनः सक्रिय करने में नेटवर्क त्रुटि', 'অঞ্চল পুনরায় সক্রিয় করতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7750,23 +7751,23 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Region removed!', 'success');
+        showToast(t('Region removed!', 'क्षेत्र हटाया गया!', 'অঞ্চল সরানো হয়েছে!'), 'success');
         fetchPartnerRegions();
       } else {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error deleting region', 'error');
+      showToast(t('Network error deleting region', 'क्षेत्र हटाने में नेटवर्क त्रुटि', 'অঞ্চল সরাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
   const handleSavePartnerFeedback = async () => {
     if (!fbSubject.trim() || !fbDescription.trim()) {
-      showToast('Subject and description are required', 'error');
+      showToast(t('Subject and description are required', 'विषय और विवरण आवश्यक हैं', 'বিষয় ও বিবরণ প্রয়োজন'), 'error');
       return;
     }
     if (fbDescription.trim().length < 20) {
-      showToast('Description must be at least 20 characters', 'error');
+      showToast(t('Description must be at least 20 characters', 'विवरण कम से कम 20 अक्षरों का होना चाहिए', 'বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে'), 'error');
       return;
     }
     const payload = {
@@ -7787,7 +7788,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Feedback submitted to admin!', 'success');
+        showToast(t('Feedback submitted to admin!', 'प्रतिक्रिया एडमिन को भेज दी गई!', 'মতামত অ্যাডমিনের কাছে পাঠানো হয়েছে!'), 'success');
         setShowNewFeedbackModal(false);
         setFbSubject('');
         setFbDescription('');
@@ -7796,7 +7797,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error submitting feedback', 'error');
+      showToast(t('Network error submitting feedback', 'प्रतिक्रिया भेजने में नेटवर्क त्रुटि', 'মতামত পাঠাতে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -7937,11 +7938,11 @@ export default function App() {
 
   const handleChangePartnerPassword = async () => {
     if (!pProfCurrentPass || !pProfNewPass) {
-      showToast('Current and new password are required', 'error');
+      showToast(t('Current and new password are required', 'मौजूदा और नया पासवर्ड आवश्यक हैं', 'বর্তমান ও নতুন পাসওয়ার্ড প্রয়োজন'), 'error');
       return;
     }
     if (pProfNewPass !== pProfConfirmNewPass) {
-      showToast('New passwords do not match', 'error');
+      showToast(t('New passwords do not match', 'नए पासवर्ड मेल नहीं खाते', 'নতুন পাসওয়ার্ড মিলছে না'), 'error');
       return;
     }
     try {
@@ -7955,7 +7956,7 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast('Password changed successfully!', 'success');
+        showToast(t('Password changed successfully!', 'पासवर्ड सफलतापूर्वक बदल गया!', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!'), 'success');
         setShowChangePasswordForm(false);
         setPProfCurrentPass('');
         setPProfNewPass('');
@@ -7964,7 +7965,7 @@ export default function App() {
         showToast(data.message || data.error || `Request failed (${typeof res !== 'undefined' ? res.status : 500})`, 'error');
       }
     } catch (err) {
-      showToast('Network error changing password', 'error');
+      showToast(t('Network error changing password', 'पासवर्ड बदलने में नेटवर्क त्रुटि', 'পাসওয়ার্ড পরিবর্তনে নেটওয়ার্ক সমস্যা'), 'error');
     }
   };
 
@@ -8026,9 +8027,9 @@ export default function App() {
           const next = { ...prev, [sid]: { ...cart, items } };
           return enforceCartLimit(next, sid);
         });
-        showToast(`Started new order at ${targetStockist.name} with ${targetProd.name}!`, 'success');
+        showToast(t(`Started new order at ${targetStockist.name} with ${targetProd.name}!`, `${targetStockist.name} पर ${targetProd.name} के साथ नया ऑर्डर शुरू हुआ!`, `${targetStockist.name}-এ ${targetProd.name} দিয়ে নতুন অর্ডার শুরু হয়েছে!`), 'success');
       } else {
-        showToast(`Item is currently out of stock at ${targetStockist.name}`, 'warning');
+        showToast(t(`Item is currently out of stock at ${targetStockist.name}`, `यह आइटम अभी ${targetStockist.name} पर उपलब्ध नहीं है`, `এই জিনিসটি এখন ${targetStockist.name}-এ স্টকে নেই`), 'warning');
       }
     } catch (err) {
       console.error(err);
@@ -8105,10 +8106,10 @@ export default function App() {
             <form onSubmit={handleCreateAdminSetup} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div style={{ textAlign: 'center' }}>
                 <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-main)', margin: 0, marginBottom: '0.35rem' }}>
-                  Welcome to Beniffy
+                  {t('Welcome to Beniffy', 'Beniffy में आपका स्वागत है', 'Beniffy-তে স্বাগতম')}
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
-                  No accounts exist yet. Create the administrator account to get started.
+                  {t('No accounts exist yet. Create the administrator account to get started.', 'अभी कोई खाता नहीं है। शुरू करने के लिए एडमिन खाता बनाएं।', 'এখনো কোনো অ্যাকাউন্ট নেই। শুরু করতে অ্যাডমিন অ্যাকাউন্ট তৈরি করুন।')}
                 </p>
               </div>
 
@@ -8126,7 +8127,7 @@ export default function App() {
                 <input
                   type="text"
                   className="text-input"
-                  placeholder="e.g. System Administrator"
+                  placeholder={t('e.g. System Administrator', 'जैसे: सिस्टम एडमिन', 'যেমন: সিস্টেম অ্যাডমিন')}
                   value={setupName}
                   onChange={e => setSetupName(e.target.value)}
                   style={{ width: '100%', padding: '0.65rem 0.85rem', fontSize: '0.85rem' }}
@@ -8150,6 +8151,7 @@ export default function App() {
                 <input
                   type="email"
                   className="text-input"
+                  // i18n-ignore: Email format placeholder
                   placeholder="you@example.com"
                   value={adminSetupEmail}
                   onChange={e => setAdminSetupEmail(e.target.value)}
@@ -8266,12 +8268,14 @@ export default function App() {
           <aside className="inspector-panel">
             <div className="inspector-header">
               <span style={{ fontWeight: 'bold', fontSize: '0.8rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                {/* i18n-ignore: Dev-only gateway log stream */}
                 <Database size={14} style={{ color: 'var(--primary)' }} /> Live Gateway Request Logs
               </span>
               <button 
                 onClick={() => setApiLogs([])} 
                 style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.7rem', cursor: 'pointer' }}
               >
+                {/* i18n-ignore: Dev-only gateway log stream */}
                 Clear Logs
               </button>
             </div>
@@ -8291,16 +8295,19 @@ export default function App() {
                   <div style={{ color: 'var(--text-main)', wordBreak: 'break-all' }}>{log.url}</div>
                   {log.payload && (
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem', marginTop: '0.1rem' }}>
+                      {/* i18n-ignore: Dev-only gateway log stream */}
                       Payload: <span style={{ color: 'var(--secondary)' }}>{log.payload}</span>
                     </div>
                   )}
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>
+                    {/* i18n-ignore: Dev-only gateway log stream */}
                     Resp: <span style={{ color: 'var(--success-text)' }}>{log.response}</span>
                   </div>
                 </div>
               ))}
               {apiLogs.length === 0 && (
                 <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2rem' }}>
+                  {/* i18n-ignore: Dev-only gateway log stream */}
                   No requests logged yet. Interact with the simulators to view system logs.
                 </div>
               )}
